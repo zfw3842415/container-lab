@@ -7,13 +7,13 @@
 .dk-heading>a,.dk-related a{color:var(--blue);font-weight:550;min-height:38px}
 .dk-heading h1{font-size:clamp(21px,2vw,28px)}
 .dk-heading span{color:var(--muted);font-size:13px}
-.dk-btn,.dk-actions button,.dk-task select,.dk-transport button,.dk-pick button{border-radius:10px;padding:8px 13px;line-height:1.4;min-height:37px;font-weight:530;white-space:nowrap;color:var(--body);background:var(--panel);border:1px solid var(--line)}
+.dk-btn,.dk-actions button,.dk-task .choice,.dk-transport button,.dk-pick button{border-radius:10px;padding:8px 13px;line-height:1.4;min-height:37px;font-weight:530;white-space:nowrap;color:var(--body);background:var(--panel);border:1px solid var(--line)}
 .dk-heading .dk-btn{margin-left:auto}
-.dk-root :is(.dk-btn,.dk-actions button,.dk-task select,.dk-transport button,.dk-pick button):is(:hover,:focus-visible):enabled{background:var(--soft);color:var(--ink)}
+.dk-root :is(.dk-btn,.dk-actions button,.dk-task .choice,.dk-transport button,.dk-pick button):is(:hover,:focus-visible):enabled{background:var(--soft);color:var(--ink)}
 .dk-task{padding:14px 18px;border-radius:15px;margin-bottom:16px;background:color-mix(in srgb,var(--orange-pale) 68%,var(--panel));gap:18px;color:var(--body);border:1px solid color-mix(in srgb,var(--orange) 22%,transparent)}
 .dk-task label{display:block;position:relative}
-.dk-task select{appearance:none;cursor:pointer;width:100%;color:var(--orange);font-weight:630;padding-right:32px}
-.dk-task label svg{position:absolute;top:50%;right:11px;transform:translateY(-50%);pointer-events:none;color:var(--orange)}
+.dk-task .choice{appearance:none;cursor:pointer;width:100%;color:var(--orange);font-weight:630;padding-right:32px}
+.dk-task label svg{position:absolute;right:11px;pointer-events:none;color:var(--orange)}
 .dk-task>div{flex:none}
 .dk-task>div button{padding-inline:10px}
 .dk-task>p{flex:1}
@@ -115,7 +115,7 @@
   .dk-steps button{padding-left:104px}
   .dk-input{gap:12px}
   .dk-instances{padding:14px;gap:15px}
-  .dk-root :is(.dk-btn,.dk-actions button,.dk-task select){min-height:41px}
+  .dk-root :is(.dk-btn,.dk-actions button,.dk-task .choice){min-height:41px}
 }
 @media(max-width:645px){
   .dk-instances{grid-template-columns:100%;gap:12px}

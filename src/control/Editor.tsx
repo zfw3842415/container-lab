@@ -1,5 +1,6 @@
+import { Choice } from '@/components/Choice'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { AlertCircle, Check, ChevronDown, Copy, FileCode2, Minus, Plus, Undo2 } from 'lucide-react'
+import { AlertCircle, Check, Copy, FileCode2, Minus, Plus, Undo2 } from 'lucide-react'
 import {
   MAX_CHARS, MAX_REPLICAS, formatLabels, matches, type DraftEdit, type Result,
 } from './manifest'
@@ -52,24 +53,24 @@ function QuickEdits({ result, onEdit }: Pick<Props, 'result' | 'onEdit'>) {
     <label>
       <span>CPU 请求</span>
       <span className="ctrl-select">
-        <select disabled={!spec} value={cpu} onChange={event => onEdit({ field: 'cpu', value: Number(event.target.value) })}>
-          {values.map(n => <option key={n} value={n}>{spec ? n + 'm' : '–'}</option>)}
-        </select>
-        <ChevronDown size={14} />
+        <Choice label="CPU 请求" disabled={!spec} value={String(cpu)}
+          options={values.map(n => ({value: String(n), label: spec ? n+'m' : '–'}))}
+          onChange={value => onEdit({ field: 'cpu', value: Number(value) })}/>
       </span>
     </label>
     <label>
       <span>服务选择器</span>
       <span className="ctrl-select" title={spec && formatLabels(spec.service.selector)}>
-        <select disabled={!spec} value={matched ? 'match' : 'mismatch'} onChange={event => {
-          if (!spec) return
-          const mismatch = spec.template.labels[key] === 'other' ? 'alternate' : 'other'
-          onEdit({ field: 'selector', value: event.target.value === 'match' ? spec.selector : { ...spec.selector, [key]: mismatch } })
-        }}>
-          <option value="match">匹配标签</option>
-          <option value="mismatch">{spec ? '标签错配' : '–'}</option>
-        </select>
-        <ChevronDown size={14} />
+        <Choice label="服务选择器" disabled={!spec} value={matched ? 'match' : 'mismatch'}
+          options={[
+            {value: 'match', label: '匹配标签'},
+            {value: 'mismatch', label: spec ? '标签错配' : '–'},
+          ]}
+          onChange={value => {
+            if (!spec) return
+            const mismatch = spec.template.labels[key] === 'other' ? 'alternate' : 'other'
+            onEdit({ field: 'selector', value: value === 'match' ? spec.selector : { ...spec.selector, [key]: mismatch } })
+          }}/>
       </span>
     </label>
   </div>

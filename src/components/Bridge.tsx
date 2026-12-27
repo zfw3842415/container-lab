@@ -1,3 +1,4 @@
+import { Choice } from '@/components/Choice'
 import {useReducer,useState} from 'react'
 import {ArrowDownToLine,ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,ExternalLink,Minus,Plus,RefreshCw,RotateCcw,Send} from 'lucide-react'
 import {files,zip} from 'virtual:counter-example'
@@ -128,7 +129,7 @@ export default function Bridge(){
           </div>
         </div>
         <div className="br-file">
-          <div><label>查看项目文件<select aria-label="查看项目文件" value={file} onChange={e=>pick(e.currentTarget.value)}>{Object.keys(files).map(name=><option key={name}>{name}</option>)}</select></label></div>
+          <div><label>查看项目文件<Choice label="查看项目文件" value={file} options={Object.keys(files)} onChange={pick}/></label></div>
           <Code key={file} label={file} lang={languages[file]} code={files[file].trimEnd()}/>
           <nav>
             <button disabled={step===0} onClick={()=>change(step-1)}><ChevronLeft size={15}/>上一步</button>

@@ -124,8 +124,8 @@
 .trace-console{display:flex;align-items:center;gap:6px;padding:15px 18px 12px}
 .trace-play{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--ink);color:var(--panel)}
 .trace-console input{margin:0 10px;height:38px;flex:1;min-width:10px;accent-color:var(--tone)}
-.trace-console :is(output,select){font:500 12px var(--mono);color:var(--muted)}
-.trace-console select{padding:6px 5px;min-height:34px;margin-left:8px;background:var(--panel)}
+.trace-console :is(output,.choice){font:500 12px var(--mono);color:var(--muted)}
+.trace-console .choice{padding:6px 5px;min-height:34px;margin-left:8px;background:var(--panel)}
 .trace-ask{width:100%;display:flex;align-items:center;gap:7px;justify-content:center;min-height:48px;color:var(--tone);font-size:14px;font-weight:570;border-top:1px solid var(--line)}
 .prediction{border-top:1px solid var(--line);padding:18px 22px 11px}
 .prediction strong{font-size:15px;font-weight:590}
@@ -138,7 +138,7 @@
  .trace-stop{min-width:82px;font-size:12px}
  .trace-console{gap:2px;padding-inline:9px}
  .trace-console .small-tool{width:30px}
- .trace-console select{width:51px;padding-inline:3px;margin-left:3px}
+ .trace-console .choice{width:57px;gap:2px;padding-inline:3px;margin-left:3px}
  .trace-console input{margin-inline:5px}
  .trace-console output{font-size:11px}
  .trace-still p{font-size:14.5px}

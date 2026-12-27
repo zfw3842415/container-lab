@@ -40,7 +40,7 @@ html.dark .ctrl-editor {
 }
 .ctrl-quick .ctrl-stepper button { min-height: 29px; height: auto; border-radius: 7px; width: 30px; color: var(--ink); }
 .ctrl-quick output { align-self: center; font: 550 13px/1.4 var(--mono); }
-.ctrl-quick label:nth-child(2) select { font-family: var(--mono); }
+.ctrl-quick label:nth-child(2) .choice { font-family: var(--mono); }
 .ctrl-code {
   flex: 1 1 390px;
   min-height: 340px;
@@ -125,14 +125,14 @@ html.dark .ctrl-editor {
   .ctrl-editor { border-right: 0; }
   .ctrl-code { flex-basis: clamp(300px, 46dvh, 510px); min-height: 285px; }
   .ctrl-quick { gap: 12px; }
-  .ctrl-quick .ctrl-stepper, .ctrl-quick .ctrl-select select { min-height: 36px; }
+  .ctrl-quick .ctrl-stepper, .ctrl-quick .ctrl-select .choice { min-height: 36px; }
 }
 @media (max-width: 460px) {
   .ctrl-editor { --ctrl-gutter: 32px; }
   .ctrl-editor .ctrl-toolbar h2 { font-size: 12px; }
   .ctrl-quick { padding: 9px 10px 11px; gap: 7px; grid-template-columns: 1fr 1fr 1.14fr; }
   .ctrl-quick .ctrl-stepper button { width: 25px; }
-  .ctrl-quick .ctrl-select select { font-size: 12px; padding-inline: 6px 21px; }
+  .ctrl-quick .ctrl-select .choice { font-size: 12px; padding-inline: 6px 21px; }
   .ctrl-quick .ctrl-select svg { right: 6px; }
   .ctrl-colors, .ctrl-code .ctrl-input { padding-inline: 10px; }
   .ctrl-colors > div { padding-inline: 10px; margin-inline: -10px; }
@@ -141,7 +141,7 @@ html.dark .ctrl-editor {
 }
 @media (max-width: 370px) {
   .ctrl-editor .ctrl-toolbar h2 svg { display: none; }
-  .ctrl-quick .ctrl-select select { padding-inline: 5px 17px; }
+  .ctrl-quick .ctrl-select .choice { padding-inline: 5px 17px; }
   .ctrl-quick .ctrl-select svg { right: 4px; width: 12px; }
   .ctrl-quick .ctrl-stepper button { width: 23px; }
   .ctrl-editor-status .ctrl-shortcut { display: none; }

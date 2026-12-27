@@ -1,5 +1,6 @@
+import { Choice } from '@/components/Choice'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowRight,BookOpen,Check,CheckCircle2,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,Copy,Database,FileCode2,FolderOpen,HardDrive,Layers3,Monitor,PackageOpen,Pause,Play,RotateCcw,SkipBack,SkipForward} from 'lucide-react'
+import {ArrowRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,CircleHelp,Copy,Database,FileCode2,FolderOpen,HardDrive,Layers3,Monitor,PackageOpen,Pause,Play,RotateCcw,SkipBack,SkipForward} from 'lucide-react'
 import {toast} from 'sonner'
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '../components/ui/tabs'
 import {Popup} from '../components/Shared'
@@ -231,9 +232,14 @@ export default function Builder({preset,onComplete}:{preset?:string;onComplete?:
     </header>
     <div className="dk-task">
       <div>
-        <label><select aria-label="选择练习示例" value={task.id} onChange={e=>{location.hash='#/workbench/docker/'+e.currentTarget.value}}>
-          {tasks.map((m,i)=><option key={m.id} value={m.id}>示例 {i+1} · {m.label}</option>)}
-        </select><ChevronDown size={15}/></label>
+        <label>
+          <Choice label="选择练习示例" value={task.id}
+            options={tasks.map((item, index) => ({
+              value: item.id,
+              label: '示例 '+(index+1)+' · '+item.label,
+            }))}
+            onChange={id => { location.hash = '#/workbench/docker/'+id }}/>
+        </label>
         <button className="dk-btn" title="重置示例" aria-label="重置示例" onClick={()=>{reset(seed+1);mark(false)}}><RotateCcw size={15}/></button>
       </div>
       <p role="status">{done&&<span><CheckCircle2 size={16}/>已完成</span>}{goal[task.id]}</p>

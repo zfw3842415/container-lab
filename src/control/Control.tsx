@@ -1,6 +1,7 @@
+import { Choice } from '@/components/Choice'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronLeft, CircleHelp, ExternalLink, History,
+  ArrowRight, BookOpen, CheckCircle2, ChevronLeft, CircleHelp, ExternalLink, History,
   Monitor, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
 } from 'lucide-react'
 import Editor from './Editor'
@@ -172,10 +173,12 @@ function Workbench({ preset, onComplete }: Props) {
     <div className="ctrl-task">
       <div className="ctrl-task-label">
         <span className="ctrl-select">
-          <select aria-label="选择练习示例" value={example.id} onChange={event => loadExample(event.currentTarget.value)}>
-            {examples.map((ex, i) => <option key={ex.id} value={ex.id}>示例 {i + 1} · {ex.name}</option>)}
-          </select>
-          <ChevronDown size={14} />
+          <Choice label="选择练习示例" value={example.id}
+            options={examples.map((item, index) => ({
+              value: item.id,
+              label: '示例 '+(index+1)+' · '+item.name,
+            }))}
+            onChange={loadExample}/>
         </span>
         <button className="ctrl-btn ctrl-icon" aria-label="重置示例" title="恢复示例初始清单和进度"
           onClick={() => loadExample(example.id, true)}><RotateCcw size={15} /></button>

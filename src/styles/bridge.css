@@ -81,7 +81,7 @@
 .br-text p+p{color:var(--muted);font-size:15px}
 .br-text .link{display:flex;justify-content:start;width:fit-content}
 .br-file label{gap:14px;color:var(--muted);font-size:14px;flex-wrap:wrap;padding-top:5px}
-.br-file select{color:var(--ink);font-family:var(--mono);padding:7px 13px}
+.br-file .choice{color:var(--ink);font-family:var(--mono);padding:7px 13px}
 .br-file nav{font-size:14px;color:var(--blue)}
 .br-file nav :is(button,a){min-height:40px;gap:5px}
 .br-file nav a{color:var(--muted)}

@@ -1,3 +1,4 @@
+import { Choice } from '@/components/Choice'
 import {useEffect,useRef,useState} from 'react'
 import {Activity,ArrowRight,BookOpen,CheckCircle2,ChevronDown,ChevronLeft,CircleHelp,Copy,Database,FileCode2,Lightbulb,Monitor,Network,Pause,Play,RotateCcw,StepForward,Terminal,Undo2} from 'lucide-react'
 import {toast} from 'sonner'
@@ -133,9 +134,14 @@ function Workspace({topic,onComplete}:{topic:Topic;onComplete?:(topic:string)=>v
     </header>
     <div className="dk-task">
       <div>
-        <label><select aria-label="选择练习示例" value={task.id} onChange={e=>{location.hash='#/workbench/compose/'+e.currentTarget.value}}>
-          {tasks.map((m,i)=><option key={m.id} value={m.id}>示例 {i+1} · {m.label}</option>)}
-        </select><ChevronDown size={15}/></label>
+        <label>
+          <Choice label="选择练习示例" value={task.id}
+            options={tasks.map((item, index) => ({
+              value: item.id,
+              label: '示例 '+(index+1)+' · '+item.label,
+            }))}
+            onChange={id => { location.hash = '#/workbench/compose/'+id }}/>
+        </label>
         <button className="dk-btn" title="重置示例" aria-label="重置示例" onClick={()=>{
           const value=init(topic);setHistory([value]);set(value.applied);explain(false);credited.current=false
           refresh(v=>v+1);pick(topic==='env'?'vars':'source')

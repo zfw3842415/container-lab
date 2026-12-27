@@ -25,7 +25,7 @@ body{font-family:inherit;line-height:1.57}
 :where(button,p,h1,h2,h3,h4,strong){line-break:strict}
 :where(h1,h2,h3,h4,.topic-name strong){font-weight:650;line-height:1.32;letter-spacing:-.028em;color:var(--ink)}
 :where(h1,h2,h3,h4){text-wrap:pretty}
-:where(select){border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:9px 12px;min-width:0}
+:where(.choice){border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:9px 12px;min-width:0}
 :where(option){color:var(--ink);background:var(--panel)}
 :where(input[type=range]){cursor:ew-resize;min-width:0;accent-color:var(--blue)}
 :where(code,pre,kbd){font-family:var(--mono);font-variant-ligatures:none}
@@ -84,7 +84,7 @@ progress::-moz-progress-bar{background:var(--tone,var(--blue));border-radius:10p
 .bar-tools{justify-self:end;display:flex;align-items:center;gap:2px;margin-right:-11px}
 .bar-tools :is(a,button){width:42px;border-radius:50%}
 .bar-tools :is(a,button):hover{background:color-mix(in srgb,currentColor 8%,transparent)}
-.bar-tools>.bar-menu,.narrow-menu{display:none}
+.bar-tools>.bar-menu{display:none}
 .bar-pipe{height:15px;width:1px;background:currentColor;opacity:.22;margin:0 6px}
 .mast-home :focus-visible{outline-color:#ff9958}
 .site-footer{background:var(--panel);color:var(--muted);padding:32px 0 calc(30px + var(--safe));border-top:1px solid var(--line);font-size:13px}
@@ -126,10 +126,6 @@ progress::-moz-progress-bar{background:var(--tone,var(--blue));border-radius:10p
  .bar-tools>.bar-menu{display:inline-flex}
  .bar-tools :is(a,button){width:41px}
  .bar-tools{margin-right:-9px;gap:0}
- .narrow-menu{display:grid;background:inherit;padding:7px var(--dock-pad) 21px;box-shadow:0 16px 30px #0002;animation:appear .26s var(--ease)}
- .narrow-menu a{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:16px;border-top:1px solid color-mix(in srgb,currentColor 9%,transparent)}
- .narrow-menu a[aria-current]{color:var(--blue)}
- .narrow-menu svg{opacity:.5}
  .page-title p{font-size:15px}
  .page-title{margin-bottom:26px}
  .pad-page{padding-block:31px 60px}

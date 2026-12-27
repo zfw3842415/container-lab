@@ -1,3 +1,4 @@
+import { Choice } from '@/components/Choice'
 import {useState} from 'react'
 import {ArrowRight,Bookmark,Check,CheckCircle2,ChevronLeft,ChevronRight,Download,FilePenLine,History,RotateCcw,Shuffle,Target,Upload,X} from 'lucide-react'
 import {toast} from 'sonner'
@@ -54,10 +55,15 @@ export function Practice({filter}:{filter?:string}){
     <PageTitle over="PRACTICE" title="随堂练习">从 {questions.length} 道原创题里选择范围。作答后立即查看推导，再回到相应实验验证。</PageTitle>
     <div className="practice-select">
       <div className="mini-pick">{[['','全部'],['docker','Docker'],['compose','Compose'],['kube','Kubernetes']].map(([id,name])=><button key={id} aria-pressed={track===id} onClick={()=>{setTrack(id);setPart('')}}>{name}</button>)}</div>
-      <select value={part} aria-label="按章筛选" onChange={e=>setPart(e.target.value)}>
-        <option value="">全部章节</option>
-        {chapters.filter(c=>!track||c.track===track).map(c=><option key={c.id} value={c.id}>{!track?books[c.track].name+' · ':''}{c.number} {c.title}</option>)}
-      </select>
+      <Choice label="按章筛选" value={part || 'all'} align="end"
+        onChange={id => setPart(id === 'all' ? '' : id)}
+        options={[
+          { value: 'all', label: '全部章节' },
+          ...chapters.filter(c => !track || c.track === track).map(c => ({
+            value: c.id,
+            label: (track ? '' : books[c.track].name+' · ')+(c.id === 'kx' ? c.title : c.number+' '+c.title),
+          })),
+        ]}/>
     </div>
     <div className="practice-counts">
       <div><strong>{selection.length}</strong><span>范围内题数</span></div>

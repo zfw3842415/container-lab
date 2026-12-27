@@ -24,11 +24,11 @@ html.dark .ctrl-root {
 .ctrl-root *, .ctrl-root *::before, .ctrl-root *::after { box-sizing: border-box; }
 .ctrl-root :where(h1, h2, h3, p, ol, ul, li, button) { margin: 0; padding: 0; }
 .ctrl-root :where(h1, h2, h3, strong, b) { font-weight: 620; color: var(--ink); }
-.ctrl-root :where(button, select, textarea) { color: inherit; background: none; border: 0; font: inherit; }
-.ctrl-root :where(button, a, select) { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ctrl-root :where(button, .choice, textarea) { color: inherit; background: none; border: 0; font: inherit; }
+.ctrl-root :where(button, a, .choice) { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .ctrl-root svg { display: block; flex: none; }
-.ctrl-root :where(button, a, select):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.ctrl-root button:disabled, .ctrl-root select:disabled { opacity: .45; cursor: default; }
+.ctrl-root :where(button, a, .choice):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ctrl-root button:disabled, .ctrl-root .choice:disabled { opacity: .45; cursor: default; }
 .ctrl-root :where(a) { color: var(--blue); text-decoration: none; }
 .ctrl-root .ctrl-btn {
   display: inline-flex;
@@ -65,7 +65,7 @@ html.dark .ctrl-root {
 .ctrl-task { margin: 16px 0; display: flex; align-items: center; gap: 16px; }
 .ctrl-task-label { display: flex; flex: none; align-items: center; gap: 3px; }
 .ctrl-select { display: inline-flex; align-items: center; position: relative; min-width: 0; }
-.ctrl-select select {
+.ctrl-select .choice {
   width: 100%;
   min-height: 33px;
   padding: 5px 28px 5px 10px;
@@ -80,7 +80,7 @@ html.dark .ctrl-root {
   text-overflow: ellipsis;
 }
 .ctrl-select svg { position: absolute; right: 8px; pointer-events: none; color: var(--muted); }
-.ctrl-task-label select { font-size: 14px; min-height: 36px; font-weight: 570; }
+.ctrl-task-label .choice { font-size: 14px; min-height: 36px; font-weight: 570; }
 .ctrl-task-text { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; line-height: 1.65; }
 .ctrl-task-text span { display: inline-flex; gap: 5px; align-items: center; font-weight: 600; color: var(--ctrl-ok); white-space: nowrap; }
 .ctrl-task .ctrl-link { margin-left: auto; }
@@ -137,7 +137,7 @@ html.dark .ctrl-root {
   .ctrl-root .ctrl-run:enabled:hover, .ctrl-root .ctrl-send:enabled:hover { background-color: var(--ctrl-edge); }
   .ctrl-title > a:hover, .ctrl-root .ctrl-guide:hover { color: var(--blue); }
   .ctrl-dialog nav a:hover { text-decoration: underline; }
-  .ctrl-select select:enabled:hover { border-color: var(--ctrl-edge); }
+  .ctrl-select .choice:enabled:hover { border-color: var(--ctrl-edge); }
 }
 @media (max-width: 1099px) {
   .ctrl-toolbar { padding-inline: 12px; }
@@ -163,7 +163,7 @@ html.dark .ctrl-root {
   .ctrl-title h1 { order: 3; width: 100%; font-size: 24px; }
   .ctrl-local { border-left: 1px solid var(--line); padding-left: 10px; margin-left: 4px; }
   .ctrl-title .ctrl-guide { padding: 0; }
-  .ctrl-task-label .ctrl-select select { font-size: 13px; }
+  .ctrl-task-label .ctrl-select .choice { font-size: 13px; }
   .ctrl-task-text { align-items: flex-start; }
   .ctrl-task-text span { padding-top: 1px; }
   .ctrl-task .ctrl-link { padding-inline: 3px; }

@@ -1,3 +1,4 @@
+import { SpeedChoice } from '@/components/Choice'
 import {useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion,useReducedMotion} from 'motion/react'
 import {ArrowRight,Check,ChevronRight,Pause,Play,RotateCcw,StepBack,StepForward} from 'lucide-react'
@@ -66,7 +67,7 @@ export function Trace({lesson}:{lesson:Lesson}){
       <button className="small-tool" aria-label="下一步" title="下一步" disabled={i===end} onClick={()=>jump(i+1)}><StepForward size={17}/></button>
       <input aria-label="推演步骤" type="range" min={1} max={frames.length} value={i+1} onChange={e=>jump(+e.currentTarget.value-1)}/>
       <output>{i+1} / {frames.length}</output>
-      <select aria-label="播放速度" value={rate} onChange={e=>speed(+e.currentTarget.value)}>{[.5,1,1.5,2].map(x=><option key={x} value={x}>{x}×</option>)}</select>
+      <SpeedChoice label="播放速度" speed={rate} speeds={[0.5, 1, 1.5, 2]} change={speed}/>
     </div>
     {i<end&&!!options.length?asked?<section className="prediction">
       <strong>下一步「{frames[i+1][0]}」的状态会是什么？</strong>
