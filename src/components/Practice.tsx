@@ -61,7 +61,7 @@ export function Practice({filter}:{filter?:string}){
           { value: 'all', label: '全部章节' },
           ...chapters.filter(c => !track || c.track === track).map(c => ({
             value: c.id,
-            label: (track ? '' : books[c.track].name+' · ')+(c.id === 'kx' ? c.title : c.number+' '+c.title),
+            label: (track ? '' : books[c.track].name+' · ')+(c.id === 'kx' ? c.title : c.number.replaceAll(' ', '\u00a0')+' '+c.title),
           })),
         ]}/>
     </div>
