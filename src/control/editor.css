@@ -1,0 +1,153 @@
+.ctrl-editor {
+  --ctrl-row: 21px;
+  --ctrl-gutter: 43px;
+  --ctrl-syntax-key: #365b92;
+  --ctrl-syntax-text: #0d6c56;
+  --ctrl-syntax-number: #905424;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+html.dark .ctrl-editor {
+  --ctrl-syntax-key: #8fbaf8;
+  --ctrl-syntax-text: #83d1b9;
+  --ctrl-syntax-number: #f7bf89;
+}
+.ctrl-editor .ctrl-toolbar h2 { gap: 7px; font: 550 13px/1.5 var(--mono); }
+.ctrl-editor .ctrl-toolbar h2 > span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
+.ctrl-editor .ctrl-toolbar h2 svg { color: var(--muted); }
+.ctrl-unsaved { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--ctrl-amber); }
+.ctrl-quick {
+  padding: 11px 18px 13px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soft) 65%, var(--panel));
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 14px;
+}
+.ctrl-quick > * { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ctrl-quick > * > span:first-child { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.ctrl-stepper {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  min-height: 33px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+}
+.ctrl-quick .ctrl-stepper button { min-height: 29px; height: auto; border-radius: 7px; width: 30px; color: var(--ink); }
+.ctrl-quick output { align-self: center; font: 550 13px/1.4 var(--mono); }
+.ctrl-quick label:nth-child(2) select { font-family: var(--mono); }
+.ctrl-code {
+  flex: 1 1 390px;
+  min-height: 340px;
+  display: grid;
+  grid-template-columns: var(--ctrl-gutter) minmax(0, 1fr);
+  position: relative;
+}
+.ctrl-code:focus-within { box-shadow: inset 0 0 0 1px var(--ctrl-edge); }
+.ctrl-codebody, .ctrl-gutter { position: relative; overflow: hidden; }
+.ctrl-gutter { color: var(--muted); border-right: 1px solid color-mix(in srgb, var(--line) 67%, transparent); user-select: none; }
+.ctrl-gutter > div, .ctrl-colors, .ctrl-code .ctrl-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  padding: 13px 14px;
+  margin: 0;
+  font: 450 13px/var(--ctrl-row) var(--mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  text-rendering: auto;
+  letter-spacing: 0;
+  text-align: left;
+  tab-size: 2;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-transform: none;
+}
+.ctrl-gutter > div { width: 100%; text-align: right; font-size: 11px; padding-inline: 4px 10px; }
+.ctrl-colors { width: max-content; min-width: 100%; color: var(--ink); pointer-events: none; }
+.ctrl-colors > div, .ctrl-gutter > div > div { height: var(--ctrl-row); }
+.ctrl-colors > div { padding-inline: 14px; margin-inline: -14px; }
+.ctrl-code:focus-within [data-active="true"] { background: color-mix(in srgb, var(--blue) 5%, transparent); }
+.ctrl-code:focus-within .ctrl-gutter [data-active="true"] { color: var(--blue); }
+.ctrl-code [data-error="true"] { background: var(--ctrl-warn); color: var(--ctrl-amber); }
+.ctrl-code .ctrl-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  caret-color: var(--ink);
+  background: transparent;
+  resize: none;
+  overflow: auto;
+  outline: none;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 30%, transparent) transparent;
+}
+.ctrl-code .ctrl-input[data-plain="true"] { color: var(--ink); }
+.ctrl-code .ctrl-input::selection { color: transparent; background-color: color-mix(in srgb, var(--blue) 24%, transparent); }
+.ctrl-code .ctrl-input[data-plain="true"]::selection { color: var(--ink); }
+.ctrl-key { color: var(--ctrl-syntax-key); }
+.ctrl-value { color: var(--ctrl-syntax-text); }
+.ctrl-number { color: var(--ctrl-syntax-number); }
+.ctrl-comment { color: var(--muted); }
+.ctrl-editor-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  min-height: 42px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.ctrl-shortcut { font-family: var(--mono); font-size: 11px; }
+.ctrl-alert, .ctrl-error { color: var(--ctrl-amber); }
+.ctrl-editor-status .ctrl-error {
+  display: flex; gap: 7px; text-align: left; align-items: flex-start; color: var(--ctrl-amber);
+  line-height: 1.6; font-size: 13px; overflow-wrap: anywhere;
+}
+.ctrl-error svg { margin-top: 3px; }
+@media (max-width: 1099px) {
+  .ctrl-quick { padding-inline: 12px; gap: 8px; }
+  .ctrl-gutter > div, .ctrl-colors, .ctrl-code .ctrl-input { font-size: 12px; }
+  .ctrl-gutter > div { font-size: 11px; }
+}
+@media (max-width: 899px) {
+  .ctrl-editor { border-right: 0; }
+  .ctrl-code { flex-basis: clamp(300px, 46dvh, 510px); min-height: 285px; }
+  .ctrl-quick { gap: 12px; }
+  .ctrl-quick .ctrl-stepper, .ctrl-quick .ctrl-select select { min-height: 36px; }
+}
+@media (max-width: 460px) {
+  .ctrl-editor { --ctrl-gutter: 32px; }
+  .ctrl-editor .ctrl-toolbar h2 { font-size: 12px; }
+  .ctrl-quick { padding: 9px 10px 11px; gap: 7px; grid-template-columns: 1fr 1fr 1.14fr; }
+  .ctrl-quick .ctrl-stepper button { width: 25px; }
+  .ctrl-quick .ctrl-select select { font-size: 12px; padding-inline: 6px 21px; }
+  .ctrl-quick .ctrl-select svg { right: 6px; }
+  .ctrl-colors, .ctrl-code .ctrl-input { padding-inline: 10px; }
+  .ctrl-colors > div { padding-inline: 10px; margin-inline: -10px; }
+  .ctrl-gutter > div { padding-right: 7px; font-size: 10.5px; }
+  .ctrl-editor-status { padding-inline: 11px; }
+}
+@media (max-width: 370px) {
+  .ctrl-editor .ctrl-toolbar h2 svg { display: none; }
+  .ctrl-quick .ctrl-select select { padding-inline: 5px 17px; }
+  .ctrl-quick .ctrl-select svg { right: 4px; width: 12px; }
+  .ctrl-quick .ctrl-stepper button { width: 23px; }
+  .ctrl-editor-status .ctrl-shortcut { display: none; }
+}
+@media (forced-colors: active) {
+  .ctrl-code .ctrl-colors { display: none; }
+  .ctrl-code .ctrl-input, .ctrl-code .ctrl-input::selection { color: CanvasText; }
+  .ctrl-code .ctrl-input:focus-visible { outline: auto; }
+}

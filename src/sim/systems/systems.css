@@ -1,0 +1,271 @@
+.ss-root {
+  container: ss-system / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--soft);
+  border-radius: inherit;
+  --ss-faint: color-mix(in srgb, var(--muted) 13%, var(--soft));
+  --ss-border: color-mix(in srgb, var(--muted) 22%, var(--soft));
+  --ss-ease: cubic-bezier(.2,.75,.25,1);
+}
+.ss-root [data-ss-tone=blue] { --ss-tone: var(--blue) }
+.ss-root [data-ss-tone=green] { --ss-tone: var(--green) }
+.ss-root [data-ss-tone=orange] { --ss-tone: var(--orange) }
+.ss-root [data-ss-tone=amber] { --ss-tone: var(--amber) }
+.ss-root [data-ss-tone=red] { --ss-tone: var(--red) }
+.ss-root [data-ss-tone=muted] { --ss-tone: var(--muted) }
+.ss-bench {
+  max-width: 900px;
+  margin-inline: auto;
+  padding: 17px clamp(14px, 3.4cqi, 26px);
+  line-height: 1.48;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ss-bench * { min-width: 0; box-sizing: border-box }
+.ss-bench svg { flex-shrink: 0 }
+.ss-bench button { cursor: pointer; color: var(--ink); touch-action: manipulation }
+.ss-bench button:disabled { opacity: .45; cursor: default }
+.ss-bench :is(button,input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ss-heading { display:flex; align-items: center; gap: 8px; justify-content:space-between; min-height: 24px }
+.ss-heading > span { color:var(--muted); font-weight: 530 }
+.ss-value {
+  color:var(--ss-tone);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  display:flex;
+  align-items:center;
+  text-align:right;
+  gap:4px;
+  line-height:1.3;
+}
+.ss-value > span { animation: ss-arrive .23s var(--ss-ease) }
+.ss-stage {
+  min-height: 148px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
+  margin-block: 5px 10px;
+}
+.ss-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr)); gap: 9px 16px; align-items:end }
+.ss-control { display:flex; flex-direction:column; gap:5px }
+.ss-control > label,.ss-label {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:510;
+  line-height:1.35;
+}
+.ss-control > label span { font-family:var(--mono); color:var(--ink); font-weight:600 }
+.ss-options { display:flex; gap:2px; padding:3px; background:var(--ss-faint); border-radius:10px }
+.ss-options button {
+  flex:1 1 0;
+  min-height:30px;
+  padding:4px 3px;
+  background:transparent;
+  font-size:12px;
+  letter-spacing:-.01em;
+  line-height:1.2;
+  border:0;
+  border-radius:7px;
+  transition:color .2s, background .2s, box-shadow .2s;
+}
+.ss-options button[aria-pressed=true] {
+  font-weight:610;
+  background:var(--panel);
+  box-shadow:0 1px 3px #0001, 0 1px 1px #00000009;
+}
+.ss-options button[aria-pressed=false]:hover { background:color-mix(in srgb, var(--panel) 40%,transparent) }
+.ss-actions { display:flex; gap:8px; align-items:center; justify-content:center }
+.ss-act {
+  min-height:36px;
+  padding:6px 12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+  background:var(--panel);
+  box-shadow:inset 0 0 0 1px var(--ss-border), 0 1px 2px #00000008;
+  gap:5px;
+  font-size:12.5px;
+  line-height:1.35;
+  font-weight:550;
+}
+.ss-bench .ss-act:not(:disabled):hover { color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue) }
+.ss-control input[type=range] {
+  display:block;
+  width:100%;
+  height:36px;
+  appearance:none;
+  margin:0;
+  background:transparent;
+  cursor: pointer;
+  border-radius:6px;
+  accent-color:var(--blue);
+  --ss-track: linear-gradient(90deg,var(--blue) 0 var(--ss-pct),var(--ss-border) var(--ss-pct) 100%);
+}
+.ss-control input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:6px; background:var(--ss-track) }
+.ss-control input[type=range]::-moz-range-track { height:5px; border-radius:6px; background:var(--ss-track) }
+.ss-control input[type=range]::-webkit-slider-thumb { appearance:none; margin-top:-8px; background:#fff; box-shadow:0 1px 4px #0002, 0 0 0 1px #0001; border-radius:100%; width:21px; height:21px }
+.ss-control input[type=range]::-moz-range-thumb { background:#fff; box-shadow:0 1px 4px #0002; border:1px solid #0001; border-radius:100%; width:20px; height:20px }
+.ss-note { margin-top:13px; color:var(--ink); font-size:13px; line-height:1.6 }
+.ss-task { margin-top:5px; display:flex; align-items:flex-start; gap:5px; color:var(--muted); font-size:12px; line-height:1.5 }
+.ss-task > svg { margin-top:2px; color:var(--blue) }
+.ss-diagram { width:100%; position:relative; height:160px; margin:0 auto }
+.ss-wires { width:100%; height:100%; position:absolute; inset:0; overflow:visible }
+.ss-wire,.ss-flow { fill:none; stroke:var(--ss-tone); stroke-linecap:round }
+.ss-wire { stroke-width:2; opacity:.34 }
+[data-ss-tone=muted] > .ss-wire { stroke-dasharray:3 5 }
+[data-ss-tone=red] > .ss-wire { stroke-dasharray:5 4; opacity:.6 }
+.ss-flow { stroke-width:4; stroke-dasharray:4 96; animation:ss-packet 1.5s linear 3 forwards }
+.ss-station {
+  width:29%;
+  position:absolute;
+  transform:translate(-50%, -20px);
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.ss-diagram:has(.ss-station:nth-of-type(4)) .ss-station { width:24% }
+.ss-stamp {
+  width:40px;
+  height:40px;
+  flex:none;
+  border-radius:13px;
+  background:color-mix(in srgb,var(--ss-tone) 11%, var(--panel));
+  color:var(--ss-tone);
+  display:inline-grid;
+  place-items:center;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-tone) 16%, transparent),0 0 0 3px var(--soft);
+  transition:color .25s, background .25s, box-shadow .25s;
+}
+.ss-station b,.ss-tiles b { font-weight:590; display:block; line-height:1.25; font-size:12px; margin-top:5px }
+.ss-station small,.ss-tiles small { display:block; color:var(--muted); font-size:11.5px; line-height:1.3; margin-top:1px }
+.ss-station > :is(b,small) { background:var(--soft); padding-inline:2px; box-shadow:0 0 0 1px var(--soft); border-radius:2px }
+.ss-station[data-ss-tone=red] small,.ss-tiles [data-ss-tone=red] small { color:var(--red) }
+.ss-station[data-ss-tone=muted], .ss-tiles [data-ss-tone=muted] { color:var(--muted) }
+.ss-tiles { display:flex; align-items:flex-start; justify-content:space-evenly; width:100%; margin-inline:auto; gap:6px }
+.ss-tiles > div { display:flex; flex:1; align-items:center; flex-direction:column; text-align:center; justify-content:center }
+.ss-tiles .ss-stamp { animation:ss-pop .35s var(--ss-ease) }
+.ss-dense .ss-stamp { width:min(32px, 8cqi); height:32px; border-radius:9px }
+.ss-dense b { font-size:11px }
+.ss-measure { display:grid; grid-template-columns:clamp(61px, 16%, 105px) 1fr clamp(60px, 16%, 105px); align-items:center; gap:10px; min-height:22px }
+.ss-measure b { font-weight:550; font-size:12px }
+.ss-measure strong { text-align:right; font:570 12px/1.25 var(--mono); color:var(--ss-tone) }
+.ss-meter { display:flex; position:relative; height:13px; background:var(--ss-faint); border-radius:5px }
+.ss-meter > span { background:var(--ss-tone); flex:none; transition:width .32s var(--ss-ease), background .22s }
+.ss-meter > span:first-child { border-radius:5px 0 0 5px }
+.ss-meter > span:last-of-type { border-radius:0 5px 5px 0 }
+.ss-meter > span:only-of-type { border-radius:5px }
+.ss-meter > i { position:absolute; bottom:-5px; top:-5px; width:2px; border-radius:4px; background:var(--ink); box-shadow:0 0 0 1px var(--soft); transform:translateX(-50%) }
+.ss-meter.ss-ghost { opacity:.35 }
+.ss-legend { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:16px; row-gap:3px; color:var(--muted); font-size:11.5px }
+.ss-legend span { display:inline-flex; align-items:center; gap:5px }
+.ss-legend i { background:var(--ss-tone); width:7px; height:7px; border-radius:2px }
+@keyframes ss-arrive { from {opacity:.5;transform:translateY(2px)} to {opacity:1;transform:none} }
+@keyframes ss-pop { from {transform:scale(.84)} to {transform:scale(1)} }
+@keyframes ss-packet { from {stroke-dashoffset:0} to {stroke-dashoffset:-100} }
+@container ss-system (width < 646px) {
+  .ss-controls:has(> :nth-child(3)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ss-controls:has(> :nth-child(3)) > :first-child {grid-column:1/-1}
+  .ss-controls:has(> :nth-child(4)) > :last-child {grid-column:1/-1}
+}
+@container ss-system (width < 520px) {
+  .ss-heading {font-size:12px}
+  .ss-value {font-size:15px}
+  .ss-stage {gap:10px; min-height:128px}
+}
+@container ss-system (width < 390px) {
+  .ss-bench {padding:13px 12px}
+  .ss-controls {grid-template-columns:1fr; gap:8px 10px}
+  .ss-control {gap:3px}
+  .ss-control > label,.ss-label {font-size:11.5px}
+  .ss-stage {margin-block:4px 8px}
+  .ss-measure {gap:6px}
+  .ss-station b,.ss-tiles b {font-size:11px}
+  .ss-station small,.ss-tiles small {font-size:10.5px}
+  .ss-dense b {font-size:10px}
+  .ss-note {font-size:12px; margin-top:11px}
+  .ss-task {font-size:11.5px}
+  .ss-options button {font-size:11.5px}
+  .ss-legend {column-gap:10px; font-size:11px}
+}
+@container ss-system (width < 318px) {
+  .ss-controls:has(> :nth-child(3)) .ss-options button { font-size:11px; padding-inline:1px }
+  .ss-station > :is(b,small) {padding-inline:0}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-root *,.ss-root *::before,.ss-root *::after { animation:none!important; transition:none!important }
+  .ss-root .ss-flow { stroke-dashoffset:-48 }
+}
+html.reduce .ss-root *,html.reduce .ss-root *::before,html.reduce .ss-root *::after { animation:none!important; transition:none!important }
+html.reduce .ss-root .ss-flow { stroke-dashoffset:-48 }
+
+.ss-disks {display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,7cqi,52px); margin:0 2%}
+.ss-drive-head,.ss-drive > div:last-child {display:flex; align-items:center; gap:5px; color:var(--ss-tone)}
+.ss-drive-head {margin-bottom:10px}
+.ss-drive-head b {font:600 13px var(--mono); color:var(--ink)}
+.ss-drive-head span {margin-left:auto; font:500 12px var(--mono)}
+.ss-drive > small {display:block; font:500 10.5px var(--mono); margin:6px 0; color:var(--muted)}
+.ss-drive > div:last-child {font-size:12px;font-weight:600}
+
+.ss-packet {position:relative}
+.ss-packet-width {position:absolute; width:92%; bottom:12px; left:4%; display:grid; gap:13px}
+.ss-ip-bars {display:flex; gap:6px; justify-content:space-evenly}
+.ss-ip-bars span {flex:1; display:flex; justify-content:center; gap:2px; height:8px}
+.ss-ip-bars i {width:min(1.9cqi,10px); height:8px; background:var(--blue); border-radius:2px; animation:ss-pop .35s var(--ss-ease)}
+.ss-outward,.ss-return {position:absolute; transform:translateX(-50%); left:50%; white-space:nowrap; font-size:11.5px; color:var(--muted)}
+.ss-outward {top:0}
+.ss-return {bottom:0}
+
+.ss-bench .ss-path {border-radius:9px; padding:6px 10px; font:500 13px/1.35 var(--mono); height:36px; background:var(--panel); box-shadow:inset 0 0 0 1px var(--ss-border); color:var(--ink); width:100%}
+@media (pointer:coarse) { .ss-bench .ss-path {font-size:16px} }
+
+.ss-devices {display:flex; gap:6px; justify-content:space-evenly}
+.ss-devices button {display:flex; flex-direction:column; align-items:center; gap:2px; min-width:44px; border-radius:12px; padding:4px 2px; transition:transform .2s var(--ss-ease)}
+.ss-devices button:disabled {opacity:1}
+.ss-devices button:not(:disabled):hover {transform:translateY(-2px)}
+.ss-devices button:not(:disabled):active {transform:scale(.95)}
+.ss-devices .ss-stamp {width:clamp(44px,14cqi,70px); height:42px; margin-bottom:4px}
+.ss-devices b {font:600 13px var(--mono)}
+.ss-devices small {font-size:11.5px; color:var(--ss-tone)}
+
+.ss-sandbox {border:1px dashed var(--ss-border); border-radius:17px; padding:9px 6px 0}
+.ss-sandbox .ss-diagram {height:118px}
+.ss-identity {display:flex; align-items:center; justify-content:space-between; gap:6px; color:var(--muted); padding-inline:8px; font:500 11px var(--mono)}
+.ss-identity b {font:550 11.5px var(--mono); color:var(--ink)}
+.ss-layers {display:grid; grid-template-columns:minmax(100px,35%) minmax(0,1fr); align-items:center; gap:clamp(12px,4cqi,34px)}
+.ss-layer-stack,.ss-layer-usage {display:grid; gap:5px; text-align:center; animation:ss-arrive .3s var(--ss-ease)}
+.ss-layer-stack span {display:flex; align-items:center; justify-content:center; gap:5px; line-height:1.4; border-radius:7px; font-size:11.5px; font-weight:550; color:var(--ss-tone); background:color-mix(in srgb,var(--ss-tone) 10%,var(--panel)); padding:7px 2px}
+.ss-capacity {display:flex; background:var(--ss-faint); border-radius:6px; margin-bottom:7px}
+.ss-capacity > div {border-right:2px solid var(--soft); transition:width .3s var(--ss-ease); animation:ss-pop .3s var(--ss-ease)}
+.ss-capacity .ss-meter {height:34px; overflow:hidden; border-radius:4px}
+
+.ss-plot {height:106px; position:relative; margin:9px 17px 24px}
+.ss-data-line {stroke-dasharray:100 100; animation:ss-draw .45s var(--ss-ease)}
+.ss-sample {position:absolute; height:100%; top:0}
+.ss-sample > span {width:8px; height:8px; position:absolute; transform:translate(-50%,-50%); border-radius:100%; background:var(--ss-tone); box-shadow:0 0 0 2px var(--soft); transition:top .28s var(--ss-ease)}
+.ss-sample b,.ss-sample small {position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:11px}
+.ss-sample b {bottom:12px; left:50%; font:600 11.5px var(--mono); color:var(--ss-tone); text-shadow:0 0 3px var(--soft),0 0 3px var(--soft)}
+.ss-sample small {top:calc(100% + 8px); color:var(--muted)}
+@keyframes ss-draw {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.ss-buffer {display:flex; justify-content:center; align-items:center; gap:clamp(15px,9cqi,80px)}
+.ss-ring {width:clamp(100px,30cqi,124px); position:relative; flex:none}
+.ss-ring svg {display:block; width:100%; height:auto}
+.ss-ring circle {transition:stroke-dashoffset .33s var(--ss-ease),stroke .25s}
+.ss-ring > div {position:absolute; inset:0; display:grid; align-content:center; justify-items:center}
+.ss-ring b {font-size:20px; font-weight:640; letter-spacing:-.035em}
+.ss-ring span {font-size:11px; color:var(--muted)}
+.ss-totals {display:grid; gap:13px; font-size:12px; color:var(--muted); min-width:118px}
+.ss-totals > span {display:flex; gap:4px; align-items:center}
+.ss-totals b {font:600 12px var(--mono); margin-left:auto; color:var(--ink)}

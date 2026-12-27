@@ -1,0 +1,26 @@
+<header id="launchbar"><div><a class="yardmark" href="#/" aria-label="Dockyard 首页"><svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true"><path fill="#ff965e" d="M18 2 33 9.8l-15 7.7L3 9.8Z"/><path fill="#ff7430" d="M3 12.3 17 19.5V34L3 26.7Z"/><path fill="#dc5112" d="M19 19.5 33 12.3v14.4L19 34Z"/><path stroke="#441806" stroke-width="1.6" d="M7 17.1v9m3.1-7.4v9m3.2-7.3v9"/></svg>Dockyard</a><nav><a href="#/courses">课程目录</a><a href="#/labs">实验室</a><a href="#/practice">练习</a><a href="#/me">我的学习</a></nav><a href="#/search" aria-label="搜索课程"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16 16 5 5"/></svg></a></div></header>
+<section id="port" aria-labelledby="port-title">
+  <div class="port-mat">
+    <div class="port-copy">
+      <div class="port-eyebrow"><i></i>Docker <span>·</span> Compose <span>·</span> Kubernetes</div>
+      <h1 id="port-title">从容器到集群</h1>
+      <p>从一个 Linux 进程出发，动手构建容器。<br/>用 Compose 连接服务，再交给集群调度。</p>
+      <div class="port-links">
+        <a href="#/lesson/d1.1" id="port-start"><span>开始学习</span><svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a href="#/labs" id="port-lab"><svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M8 3h8m-6 0v7L4 19q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14h8" /></svg>进入实验室</a>
+      </div>
+      <a id="resume" href="#/me" hidden></a>
+    </div>
+    <figure id="diorama" aria-label="旋转模型，选择镜像、容器、Compose 或集群">
+      <div id="dock-stage"><canvas id="dock-model" width="800" height="600" role="img" tabindex="0" aria-label="一个橙色的容器。左右拖动或使用方向键旋转，双击复位。"></canvas></div>
+      <div class="dock-tools">
+        <div role="group" aria-label="切换模型" id="mode-control">
+          <i></i><button type="button" aria-pressed="false">镜像</button><button type="button" aria-pressed="true">容器</button><button type="button" aria-pressed="false">Compose</button><button type="button" aria-pressed="false">集群</button>
+        </div>
+        <button type="button" id="dock-reset" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.95" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg></button>
+      </div>
+      <figcaption id="dock-caption" aria-live="polite"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 16c-2-1-3-2.5-3-4 0-2.5 4.5-5 10-5s10 2.5 10 5-4.5 5-10 5H9m3-3-3 3 3 3"/></svg><span>拖动旋转模型 · 切换视图探索</span></figcaption>
+    </figure>
+  </div>
+</section>
+<div id="launch-wait" hidden><span role="status">正在打开课程…</span><a href="#/">回到首页</a><button hidden type="button">重试</button></div>

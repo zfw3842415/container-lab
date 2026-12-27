@@ -1,0 +1,46 @@
+services:
+  counter:
+    build: .
+    image: counter-lab:1.0
+    environment:
+      COUNTER_MODE: "${COUNTER_MODE:-redis}"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [default, data]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/readyz', timeout=2).close()"
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    user: "10002:10002"
+    networks: [data]
+    read_only: true
+    tmpfs:
+      - /data:rw,nosuid,nodev,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+
+networks:
+  data:
+    internal: true
