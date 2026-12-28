@@ -2,6 +2,8 @@
 
 [打开交互课程](https://zfw3842415.github.io/container-lab/)　·　[105 节课的索引](COURSE.md)　·　[实验室](https://zfw3842415.github.io/container-lab/#/labs)　·　[下载离线文件](https://zfw3842415.github.io/container-lab/offline.html)　·　[资料与模型](SOURCES.md)
 
+在页头点击九点图标可切换课程，或回到 [CS Labs 课程书架](https://zfw3842415.github.io/cs-labs/) 搜索四门课程的小节与实验。
+
 为什么两个副本会连续返回两次 1？在[计数器实验](https://zfw3842415.github.io/container-lab/#/bridge)里连续发出三个请求。先把计数放在进程内，再切换到 Redis。观察实例名、请求路径和返回值，最后断开 Redis，对照 HTTP 503 和没有就绪端点的区别。
 
 课程由 [George · @zfw3842415](https://github.com/zfw3842415) 制作。书目与版本依据列在[资料页](SOURCES.md)。静态网页在浏览器中运行，做题和使用工作台无需安装 Docker，也不需要集群凭据。

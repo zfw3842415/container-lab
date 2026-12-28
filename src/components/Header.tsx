@@ -1,3 +1,4 @@
+import {CourseSwitcher} from './CourseSwitcher'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,Check,ChevronRight,Menu,Monitor,Moon,Search,SlidersHorizontal,Sun,X} from 'lucide-react'
 import {search} from '../content'
@@ -81,6 +82,7 @@ export function Header({route}:{route:string}){
         <Logo/>
         <nav className="wide-menu" aria-label="主导航">{menu.map(([path,n])=><a key={path} href={'#/'+path} aria-current={path===selected?'page':undefined}>{n}</a>)}</nav>
         <div className="bar-tools">
+        <CourseSwitcher current="container-lab"/>
           <button onClick={()=>{setMobile(false);open('search')}} aria-label="搜索课程" title="搜索课程 (Ctrl / ⌘ K)"><Search size={21}/></button>
           <button onClick={()=>{setMobile(false);open('prefs')}} aria-label="阅读设置" title="阅读设置"><SlidersHorizontal size={19}/></button>
           <span className="bar-pipe"/>

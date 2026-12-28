@@ -14,11 +14,11 @@
 .shelf-toggle:is(:hover,.active){color:var(--ink)}
 .shelf-toggle.active{font-weight:640}
 .shelf-toggle:hover,.shelf .topic-row:hover,.shelf-review:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.shelf .topic-row{gap:7px;align-items:flex-start;padding:10px 9px 10px 17px;border:none;border-radius:9px;min-height:42px}
-.shelf .topic-row .topic-key{width:32px;color:var(--muted);font:450 11.8px/1.79 var(--mono)}
-.shelf .topic-row strong{font-size:13.5px;font-weight:420;color:var(--muted)}
+.shelf .topic-row{gap:8px;align-items:flex-start;padding:10px 12px 10px 28px;border:none;border-radius:10px;min-height:44px}
+.shelf .topic-row .topic-key{min-width:36px;white-space:nowrap;color:var(--muted);font:470 12px/1.75 var(--mono)}
+.shelf .topic-row strong{font-size:14px;line-height:1.5;font-weight:440;color:var(--body)}
 .shelf .topic-row>svg:not(.pass){display:none}
-.shelf .topic-row[aria-current]{background:var(--tint)}
+.shelf .topic-row[aria-current]{box-shadow:inset 3px 0 var(--tone);background:var(--tint)}
 .shelf .topic-row[aria-current] :is(.topic-key,strong){color:var(--tone);font-weight:570}
 .shelf .topic-row:hover strong{color:var(--tone)}
 .shelf-review,.shelf-other{font-size:13px;color:var(--muted);min-height:40px;padding:8px 18px}
@@ -205,3 +205,7 @@
 @media(max-width:760px){.plate-label{grid-area:1/1}}
 @media(max-width:635px){.plate-label{grid-area:1/1/1/-1}}
 @media(max-width:480px){.unit-sys{gap:0 8px;font-size:12px}.unit-sys a{gap:3px}}
+
+.shelf .shelf-review{padding-inline:28px 12px}
+.shelf .topic-key,.unit-sys,.exp-head{font-variant-numeric:tabular-nums}
+@media(max-width:720px){.lesson-shell h1{text-wrap:balance}}
