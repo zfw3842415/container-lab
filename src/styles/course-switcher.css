@@ -36,4 +36,11 @@ html:has(.mast-home) [data-slot].cs-menu {
 .cs-menu a.cs-dest[data-highlighted]{outline:none;background:var(--cs-hover);color:var(--cs-accent)}
 .cs-menu a.cs-dest.cs-portal[data-highlighted]{background:color-mix(in srgb,var(--cs-accent) 12%,var(--cs-tone))}
 @media(prefers-reduced-motion:reduce){.cs-switch svg{transition:none;transform:none!important}}
-@media(max-width:370px){.mast .bar-tools :is(button,a){width:36px}}
+@media(max-width:370px){
+  .mast .bar-tools :is(button,a){width:36px}
+  .mast .yardmark{flex:none;white-space:nowrap;font-size:18px;gap:6px}
+  .mast .yardmark svg{width:24px}
+}
+@media(max-width:340px){
+  .mast .yardmark{font-size:17px;gap:4px}
+}
