@@ -1,4 +1,4 @@
-import{r as k,j as e,bM as C,x as E,y,P as x,N,E as S,ac as W,bA as P,aT as D,bz as w,bj as T}from"./ui-MqrsDnUA.js";import{P as I,l as O,e as G,C as z,n as B}from"./index-CoaObBT7.js";import"./docker-D5r9a1ry.js";import"./compose-CUonS-pu.js";import"./kubernetes-Cyv8giPB.js";const g={"app.py":`"""一个访问计数器。GET / 计数，两个健康检查路径不计数。"""
+import{r as k,j as e,bM as C,y as E,z as y,Q as x,O as N,E as S,ad as W,bA as P,aU as D,bz as w,bj as T}from"./ui-BwJddC5s.js";import{P as I,l as O,e as G,C as z,n as B}from"./index-D8BMHQnH.js";import"./docker-D5r9a1ry.js";import"./compose-CUonS-pu.js";import"./kubernetes-Cyv8giPB.js";const g={"app.py":`"""一个访问计数器。GET / 计数，两个健康检查路径不计数。"""
 
 import os
 import socket
