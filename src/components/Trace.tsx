@@ -4,6 +4,7 @@ import {AnimatePresence,motion,useReducedMotion} from 'motion/react'
 import {ArrowRight,Check,ChevronRight,Pause,Play,RotateCcw,StepBack,StepForward} from 'lucide-react'
 import type {Lesson} from '../model'
 import {Inline} from './Shared'
+import {usePlayback} from '../lib/playback'
 // Pick an alternate state from this example without making the order of the
 // correct choices line up with the order of the original frames.
 function prediction(l:Lesson,i:number) {
@@ -23,12 +24,8 @@ export function Trace({lesson}:{lesson:Lesson}){
   const [k,v,why]=frames[i]
   const options=prediction(lesson,i)
   const noAnim=useReducedMotion()||typeof document!=='undefined'&&document.documentElement.classList.contains('reduce')
-  useEffect(()=>{
-    if(!play)return
-    if(i===end){run(false);return}
-    const t=setTimeout(()=>set(i+1),3500/rate)
-    return ()=>clearTimeout(t)
-  },[play,i,rate,end])
+  const line=usePlayback({frame:i,duration:3500,rate,playing:play,atEnd:i===end,
+    advance:()=>set(i+1),pause:()=>run(false)})
   useEffect(()=>{
     const box=track.current,point=box?.children[i] as HTMLElement
     if(!box||!point)return
@@ -36,11 +33,9 @@ export function Trace({lesson}:{lesson:Lesson}){
     box.scrollTo({left:offset,behavior:noAnim?'instant':'smooth'})
   },[i,noAnim])
   useEffect(()=>{
-    const stop=()=>{if(document.hidden)run(false)}
-    document.addEventListener('visibilitychange',stop)
     const watch=new IntersectionObserver(list=>{if(!list[0].isIntersecting)run(false)})
-    if(track.current)watch.observe(track.current)
-    return ()=>{watch.disconnect();document.removeEventListener('visibilitychange',stop)}
+    if(track.current?.parentElement)watch.observe(track.current.parentElement)
+    return ()=>watch.disconnect()
   },[])
   function jump(n:number){
     set(Math.min(end,Math.max(0,n)));run(false);ask(false);answer('')
@@ -50,7 +45,7 @@ export function Trace({lesson}:{lesson:Lesson}){
     <div className="trace-strip" ref={track}>
       {frames.map(([node],j)=><button className={'trace-stop'+(i===j?' there':'')+(j<i?' past':'')} key={j} onClick={()=>jump(j)} aria-pressed={i===j} aria-label={'第 '+(j+1)+' 步，'+node}>
         <span className="trace-node">{j<i?<Check size={16}/>:j+1}</span>
-        <span>{node}</span>{j<end&&<i/>}
+        <span>{node}</span>{j<end&&<i>{i===j&&<span className="step-time" aria-hidden ref={line}/>}</i>}
       </button>)}
     </div>
     <div className="trace-still">
@@ -65,7 +60,7 @@ export function Trace({lesson}:{lesson:Lesson}){
       <button className="small-tool" aria-label="上一步" title="上一步" disabled={!i} onClick={()=>jump(i-1)}><StepBack size={17}/></button>
       <button className="trace-play" aria-label={play?'暂停':i===end?'重新播放':'播放推演'} onClick={toggle}>{play?<Pause size={15} fill="currentColor"/>:i===end?<RotateCcw size={18}/>:<Play size={14} fill="currentColor"/>}</button>
       <button className="small-tool" aria-label="下一步" title="下一步" disabled={i===end} onClick={()=>jump(i+1)}><StepForward size={17}/></button>
-      <input aria-label="推演步骤" type="range" min={1} max={frames.length} value={i+1} onChange={e=>jump(+e.currentTarget.value-1)}/>
+      <input aria-label="推演步骤" aria-valuetext={'第 '+(i+1)+' 步，'+k} type="range" min={1} max={frames.length} value={i+1} onChange={e=>jump(+e.currentTarget.value-1)}/>
       <output>{i+1} / {frames.length}</output>
       <SpeedChoice label="播放速度" speed={rate} speeds={[0.5, 1, 1.5, 2]} change={speed}/>
     </div>

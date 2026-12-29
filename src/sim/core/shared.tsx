@@ -24,7 +24,7 @@ export function Lab({task, outcome, why, tone = 'blue', children, controls}: Lab
       <div className="sc-line1">
         <div className="sc-task">{task}</div>
         <output className="sc-readout" style={tint(tone)} aria-live="polite" aria-atomic="true">
-          <Mark size={15} aria-hidden="true"/>{outcome}
+          <Mark size={15} aria-hidden="true"/><span key={outcome}>{outcome}</span>
         </output>
       </div>
       <div className="sc-stage">{children}</div>
@@ -67,13 +67,14 @@ export function Act({ children, primary, disabled, onClick }: {
 
 export type Station = [icon: LucideIcon, label: string, value: string, tone?: Tone]
 export function Chain({ stops, title }: { stops: Station[]; title?: string }) {
+  const flow=stops.map(([,label,value,tone])=>[label,value,tone].join(':')).join('/')
   return <div className="sc-chainblock">
     {title && <div className="sc-subtitle">{title}</div>}
     <div className="sc-chain">
       {stops.map(([Icon, label, value, tone = 'blue'], i) =>
         <div key={label} className="sc-stop" style={tint(tone)}>
           {i > 0 && <div className={'sc-wire' + (tone === 'muted' || tone === 'red' ? ' sc-broken' : '')} aria-hidden="true">
-            <i/><ArrowRight size={14}/>
+            <i key={flow} style={{animationDelay:(i-1)*340+'ms'}}/><ArrowRight size={14}/>
           </div>}
           <div className="sc-glyph" key={tone + value}><Icon size={25} strokeWidth={1.7} aria-hidden="true"/></div>
           <span>{label}</span><b>{value}</b>

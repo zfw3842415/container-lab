@@ -52,7 +52,7 @@ function Page({parts:[route='',id='',sub='',extra='']}:{parts:string[]}){
     }
     case 'me':return <Notebook/>
     case 'workbench':
-      if(id==='kube')return <Control key={sub} preset={sub} onComplete={creditK}/>
+      if(id==='kube')return <Control preset={sub} onComplete={creditK}/>
       if(id==='compose')return <Compose key={sub} preset={sub} onComplete={creditC}/>
       if(id==='docker')return <Builder key={sub} preset={sub} onComplete={creditD}/>
       return <NotFound/>

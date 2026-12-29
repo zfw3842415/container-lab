@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
+import { Packet } from '../../components/Packet'
 import { Check, CircleAlert, MousePointer2, type LucideIcon } from 'lucide-react'
 
 export type Tone = 'blue' | 'green' | 'orange' | 'red' | 'muted' | 'amber'
@@ -79,15 +80,15 @@ export function Station({x,y,point}: {x:number, y:number, point:Point}) {
 
 // Wires use relative horizontal positions and a common 160-unit vertical drawing plane.
 // Text is ordinary HTML so it stays legible on a narrow screen.
-export type Route = [path:string, tone:Tone, moving?:boolean]
+export type Route = [path:string, tone:Tone, moving?:boolean, delay?:number]
 
 export function Diagram({wires, children}: {wires:Route[], children:ReactNode}) {
   return <div className="ss-diagram">
-    <svg aria-hidden viewBox="0 0 100 160" preserveAspectRatio="none" className="ss-wires">
-      {wires.map(([d, tone, moving],i)=><g key={i + d + tone} data-ss-tone={tone}>
+    <svg key={wires.map(w=>w.join(':')).join('|')} aria-hidden viewBox="0 0 100 160" preserveAspectRatio="none" className="ss-wires">
+      {wires.map(([d, tone, moving, delay],i)=><g key={i + d + tone} data-ss-tone={tone}>
         <path className="ss-wire" d={d} vectorEffect="non-scaling-stroke"/>
         {(moving ?? (tone !== 'muted' && tone !== 'red')) &&
-          <path d={d} pathLength="100" vectorEffect="non-scaling-stroke" className="ss-flow"/>}
+          <Packet path={d} color="var(--ss-tone)" delay={delay}/>}
       </g>)}
     </svg>
     {children}
@@ -97,8 +98,8 @@ export function Diagram({wires, children}: {wires:Route[], children:ReactNode}) 
 export function Branch({origin, middle, a, b, paths}: {origin:Point, middle:Point, a:Point, b:Point, paths:[Tone,Tone,Tone]}) {
   return <Diagram wires={[
     ['M14 65H47',paths[0]],
-    ['M47 65C67 65 60 25 85 25',paths[1]],
-    ['M47 65C67 65 60 104 85 104',paths[2]],
+    ['M47 65C67 65 60 25 85 25',paths[1],undefined,430],
+    ['M47 65C67 65 60 104 85 104',paths[2],undefined,430],
   ]}>
     <Station x={14} y={65} point={origin}/>
     <Station x={47} y={65} point={middle}/>
@@ -109,7 +110,7 @@ export function Branch({origin, middle, a, b, paths}: {origin:Point, middle:Poin
 
 export function Row({points, paths}: {points:[Point,Point,Point]|[Point,Point,Point,Point], paths:Tone[]}) {
   const xs = points.length === 3 ? [15,50,85] : [12.5,37.5,62.5,87.5]
-  return <Diagram wires={paths.map((tone,i)=>[`M${xs[i]} 65H${xs[i+1]}`,tone])}>
+  return <Diagram wires={paths.map((tone,i)=>[`M${xs[i]} 65H${xs[i+1]}`,tone,undefined,i*430])}>
     {points.map((p,i)=><Station key={i} x={xs[i]} y={65} point={p}/>)}
   </Diagram>
 }

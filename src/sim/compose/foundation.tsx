@@ -18,6 +18,10 @@ function Project() {
   const {candidates, winner, project, network, volume} = projectPlan(!!flag, !!env, !!file)
   const labels = ['-p 参数', '环境变量', 'name', '目录名']
   const icons = [Terminal, FileText, CodeXml, Folder]
+  const note = flag ? '命令行 -p 优先，当前项目名为 trial。切到「未传」，看看哪个名称生效。'
+    : !file ? '顶层 name 已省略。选回 notes，再验证环境变量能否覆盖文件里的名称。'
+    : !env ? '当前使用文件里的 notes。把项目名变量 COMPOSE_PROJECT_NAME 设为 ci17，观察网络和卷的名称。'
+    : 'COMPOSE_PROJECT_NAME 优先于顶层 name。网络和卷都改用了 ci17 前缀。'
   return <Lab goal="让项目名环境变量 ci17 覆盖文件里的 notes" result={project}
     done={winner === 1 && !!file}
     controls={<>
@@ -25,7 +29,7 @@ function Project() {
       <Choose label="项目名变量" items={['未设','ci17']} value={env} set={setEnv}/>
       <Choose label="顶层 name" items={['省略','notes']} value={file} set={setFile}/>
     </>}
-    note="从左到右寻找第一个已指定的名称。环境变量全名是 COMPOSE_PROJECT_NAME。试着只保留目录名，观察网络和卷怎样改名。">
+    note={note}>
     <div className="cf-order" role="group" aria-label="项目名来源，由高到低">
       <i aria-hidden style={{left: percent(winner / 4)}}/>
       {candidates.map((value,i) => {

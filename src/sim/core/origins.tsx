@@ -24,19 +24,21 @@ export function Buildpack() {
 
 export function LayerReuse() {
   const [changed, setChanged] = useState(0)
-  const [cache, setCache] = useState(1)
+  const [cache, setCache] = useState(0)
   const sizes = [4, 36, 60]
   const reused = sizes.map((_, i) => Boolean(cache && i > changed))
   const sent = sizes.reduce((a, b, i) => a + (reused[i] ? 0 : b), 0)
-  return <Lab task="找出一次最小的镜像传输" outcome={sent + ' MB · ' + round(sent / 10) + ' 秒'} tone={sent === 4 ? 'green' : 'blue'}
+  return <Lab task="只改业务层，让镜像少传 96 MB" outcome={sent + ' MB · ' + round(sent / 10) + ' 秒'} tone={sent === 4 ? 'green' : 'blue'}
     controls={<>
       <Pick label="内容变化" list={['业务层', '再改依赖', '全部层']} value={changed} set={setChanged}/>
       <Pick label="接收端" list={['空仓库', '已有上版']} value={cache} set={setCache}/>
     </>}
-    why={'只传接收端缺少的层。按压缩后总量 100 MB、恒定 10 MB/s 估算，本次复用 ' + (100-sent) + ' MB，忽略连接和清单开销。'}>
-    {sizes.map((n, i) => <Row key={n} label={['业务层', '依赖层', '基础层'][i]} end={n+' MB'}>
-      <Track parts={[[n, reused[i] ? 'green' : 'blue']]} max={60}/>
-    </Row>)}
+    why={(cache ? '按摘要复用 ' + (100-sent) + ' MB，只传缺少的层。' : '空仓库需要接收全部层。切到「已有上版」，观察哪些层可以复用。') + '按压缩后总量 100 MB、恒定 10 MB/s 估算，忽略连接和清单开销。'}>
+    <div className="sc-layers">
+      {sizes.map((n, i) => <Row key={n} label={['业务层', '依赖层', '基础层'][i]} end={(reused[i] ? '复用 ' : '传输 ')+n+' MB'}>
+        <Track parts={[[n, reused[i] ? 'green' : 'blue']]} max={60}/>
+      </Row>)}
+    </div>
     <Key entries={[['blue','传输'],['green','摘要命中，复用']]}/>
   </Lab>
 }
@@ -114,7 +116,7 @@ export function Quota() {
       <path d={'M0 '+(94-budget*.39)+'H500'} stroke={ink('amber')} strokeWidth="1.5" strokeDasharray="4 5" fill="none"/>
       <path d="M0 94H500" stroke="var(--line)"/>
       <path d={'M0 94L'+x+' '+y+'H500V94Z'} fill={ink('blue')} opacity=".09"/>
-      <path key={budget+'-'+threads} className="sc-draw" pathLength="1" d={'M0 94L'+x+' '+y+'H500'} stroke={ink('blue')} strokeWidth="2.7" fill="none"/>
+      <path key={budget+'-'+threads} className="sc-draw" d={'M0 94L'+x+' '+y+'H500'} stroke={ink('blue')} strokeWidth="2.7" fill="none"/>
     </svg>
     <div className="sc-axis"><span>0 ms</span><span>50 ms</span><span>100 ms</span></div>
   </Lab>

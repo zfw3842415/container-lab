@@ -79,6 +79,7 @@
 .chapter-toggle[aria-expanded=true]>svg,.shelf-toggle[aria-expanded=true]>svg,.topic-strip[open] summary>svg:last-child{transform:rotate(180deg)}
 .chapter-detail{padding:0 28px 11px;animation:appear .28s var(--ease)}
 .chapter-detail>p{font-size:14px;color:var(--muted);line-height:1.83;margin:3px 0 22px}
+.chapter-detail .topic-name strong{text-wrap:balance}
 .chapter-review{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;width:100%;padding:15px 5px 8px;min-height:52px}
 .chapter-review svg:last-of-type{margin-left:auto}
 .chapter-review:hover{color:var(--tone)}

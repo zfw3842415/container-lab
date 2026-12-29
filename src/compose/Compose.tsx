@@ -1,4 +1,5 @@
 import { Choice } from '@/components/Choice'
+import {revealPanel,usePlayback} from '../lib/playback'
 import {useEffect,useRef,useState} from 'react'
 import {Activity,ArrowRight,BookOpen,CheckCircle2,ChevronDown,ChevronLeft,CircleHelp,Copy,Database,FileCode2,Lightbulb,Monitor,Network,Pause,Play,RotateCcw,StepForward,Terminal,Undo2} from 'lucide-react'
 import {toast} from 'sonner'
@@ -33,7 +34,10 @@ function Flow({s}:{s:State}){
     <header><Network size={15}/>{c.project}<span>步骤 {s.phase} / 4</span></header>
     <div className="cm-art">
       <div className="cm-host"><Monitor size={16}/>{address(c)}</div>
-      <div className="cm-spine" data-open={f.tunnel}><small>:{c.target}</small></div>
+      <div className="cm-spine" data-open={f.tunnel}>
+        {status.label.startsWith('HTTP')&&<i key={s.entries.length+'-'+s.visits} aria-hidden/>}
+        <small>:{c.target}</small>
+      </div>
       <div className="cm-row">
         <div className="cm-box" data-active={f.canRun} data-ok={f.appReady}>
           <svg viewBox="0 0 72 62" aria-hidden="true">
@@ -47,7 +51,7 @@ function Flow({s}:{s:State}){
         </div>
         <div className="cm-path" data-open={f.route&&f.appReady}>
           <small>{c.webHost||'∅'}:{c.webPort}</small>
-          <div>{status.kind==='good'&&f.route&&<i key={s.visits}/>}</div>
+          <div>{status.label==='HTTP 200'&&f.reachable&&<i key={s.visits}/>}</div>
           <strong>{f.network||'网络不通'}</strong>
         </div>
         <div className="cm-box" data-active={f.redisUp} data-ok={f.accepts}>
@@ -86,6 +90,7 @@ function Workspace({topic,onComplete}:{topic:Topic;onComplete?:(topic:string)=>v
   const ready=state.phase===4,off=state.phase===0
   const [revision,refresh]=useState(0)
   const input=useRef<HTMLTextAreaElement>(null)
+  const live=useRef<HTMLElement>(null)
   function step(action:Action){
     setHistory(values=>{
       const current=values.at(-1)!,result=transition(current,action)
@@ -96,12 +101,8 @@ function Workspace({topic,onComplete}:{topic:Topic;onComplete?:(topic:string)=>v
     if(!state.completed||credited.current)return
     credited.current=true;onComplete?.(topic);toast.success('完成练习 · '+task.label)
   },[state.completed,onComplete,topic,task])
-  useEffect(()=>{
-    if(!playing)return
-    if(!state.phase||state.phase===4){play(false);return}
-    const timer=setTimeout(()=>step({kind:'step'}),1150)
-    return ()=>clearTimeout(timer)
-  },[state,playing])
+  const line=usePlayback({frame:state,playing,atEnd:off||ready,duration:1600,
+    advance:()=>step({kind:'step'}),pause:()=>play(false)})
   function start(){
     const result=parse(draft)
     if(!result.ok){
@@ -115,6 +116,7 @@ function Workspace({topic,onComplete}:{topic:Topic;onComplete?:(topic:string)=>v
       return
     }
     fail(undefined);step({kind:'apply',draft,config:result.config});play(true)
+    revealPanel(live.current)
   }
   function set(d:Draft){edit(d);fail(undefined);play(false)}
   function suggest(){
@@ -167,17 +169,20 @@ function Workspace({topic,onComplete}:{topic:Topic;onComplete?:(topic:string)=>v
         <div className="dk-submit"><button className="dk-btn" disabled={!dirty&&!error} onClick={()=>set(state.applied)}>撤销编辑</button>
           <button className="dk-btn dk-build" onClick={start}><Play size={14} fill="currentColor"/>应用并启动</button></div>
       </section>
-      <section className="dk-card cm-live">
-        <h2><Activity size={18}/>运行状态<span>{dirty?'仍为已应用配置':off?'项目已停止':ready?'启动完成':'正在启动'}</span></h2>
+      <section className="dk-card cm-live" ref={live} tabIndex={-1} aria-label="运行状态">
+        <h2><Activity size={18}/>运行状态<span>{dirty?'仍为已应用配置':off?'项目已停止':ready?'启动完成':(playing?'正在启动':'已暂停')+' · '+state.phase+' / 4'}</span></h2>
         <Flow s={state}/>
         <div className="dk-actions">
           <button className="cm-visit" disabled={off} onClick={()=>manually('request')}>发送请求</button>
-          <button onClick={()=>play(!playing)} disabled={off||ready}>{playing?<Pause size={14}/>:<Play size={14}/>}{playing?'暂停':'自动'}</button>
+          <button className="step-clock" onClick={()=>play(!playing)} disabled={off||ready}>
+            {playing?<Pause size={14}/>:<Play size={14}/>}{playing?'暂停':'自动'}
+            <span className="step-time" aria-hidden ref={line}/>
+          </button>
           <button disabled={off||ready} onClick={()=>manually('step')}><StepForward size={14}/>单步</button>
           <button disabled={history.length<=1} onClick={()=>{play(false);setHistory(history.slice(0,-1))}}><Undo2 size={14}/>回退</button>
         </div>
         <div className="cm-status" data-kind={state.entries[0].kind} role="status">
-          <strong>{state.entries[0].label}</strong>
+          <strong key={state.entries[0].label}>{state.entries[0].label}</strong>
           <p>{state.entries[0].message}</p>
         </div>
         <div className="cm-power">

@@ -15,7 +15,7 @@ export function Plot({values,first=0,captions,ymax,restartAt}:PlotProps) {
       {[25,50,75,100].map(j=><path key={j} d={`M0 ${j}H100`} stroke="var(--ss-border)" strokeWidth={1} vectorEffect="non-scaling-stroke" strokeDasharray="2 4"/>)}
       <polygon points={`${step*first},100 ${active.join(' ')} 100,100`} fill="var(--blue)" opacity=".09"/>
       <polyline points={pairs.join(' ')} fill="none" stroke="var(--ss-border)" strokeWidth={2} vectorEffect="non-scaling-stroke"/>
-      <polyline key={active.join(' ')} points={active.join(' ')} pathLength="100" className="ss-data-line"
+      <polyline key={active.join(' ')} points={active.join(' ')} className="ss-data-line"
         fill="none" stroke="var(--blue)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
     </svg>
     {values.map((n,i)=><div key={i} className="ss-sample"

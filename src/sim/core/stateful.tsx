@@ -72,7 +72,7 @@ export function CatchUp() {
     <svg className="sc-plot" viewBox="0 0 540 100" preserveAspectRatio="none" role="img" aria-label={'源库已提交 '+q.source+'，副本已应用 '+q.replica}>
       <path d="M0 95H540" stroke="var(--line)"/>
       <path d={'M0 '+y(120)+'L540 '+y(finish.source)} stroke={ink('blue')} fill="none" strokeWidth="2.8"/>
-      <path key={write+'-'+apply} pathLength="1" className="sc-draw" d={'M0 '+y(84)+'L'+(end*30)+' '+y(point.replica)+'L540 '+y(finish.replica)} stroke={ink('green')} fill="none" strokeWidth="2.5"/>
+      <path key={write+'-'+apply} className="sc-draw" d={'M0 '+y(84)+'L'+(end*30)+' '+y(point.replica)+'L540 '+y(finish.replica)} stroke={ink('green')} fill="none" strokeWidth="2.5"/>
       <path d={'M'+time*30+' 0V96'} stroke={ink('muted')} strokeWidth="1.2" strokeDasharray="3 4"/>
       <path d={'M'+time*30+' '+y(q.source)+'V'+y(q.replica)} stroke={ink('amber')} strokeWidth="4"/>
     </svg>

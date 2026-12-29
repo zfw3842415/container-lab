@@ -1,4 +1,5 @@
 import { Choice } from '@/components/Choice'
+import {revealPanel,usePlayback} from '../lib/playback'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,CircleHelp,Copy,Database,FileCode2,FolderOpen,HardDrive,Layers3,Monitor,PackageOpen,Pause,Play,RotateCcw,SkipBack,SkipForward} from 'lucide-react'
 import {toast} from 'sonner'
@@ -75,22 +76,20 @@ function BuildPanel({id,complete}:Exercise){
   const [failure,setFailure]=useState<{message:string;row:number}>()
   const [detail,open]=useState('')
   const editor=useRef<HTMLTextAreaElement>(null)
+  const review=useRef<HTMLElement>(null)
   const build=old&&prev?prev:last
   const tip=build.steps.length-1,current=build.steps[cursor],files=Object.keys(draft.files)
   const dirty=last.input.source!==draft.source||files.some(f=>draft.files[f]!==last.input.files[f])
   const input=file==='Dockerfile'?draft.source:draft.files[file]
   const source=id==='multi'?'main.go':'app.py'
   const hits=build.steps.filter(s=>s.hit).length
-  useEffect(()=>{
-    if(!running)return
-    if(cursor>=tip){play(false);return}
-    const timer=setTimeout(()=>move(cursor+1),950)
-    return ()=>clearTimeout(timer)
-  },[running,cursor,tip])
+  const line=usePlayback({frame:current,playing:running,atEnd:cursor>=tip,duration:1450,
+    advance:()=>move(cursor+1),pause:()=>play(false)})
   function seek(i:number){
     play(false);move(i);open('')
   }
   function update(which:string,content:string){
+    play(false)
     setFailure(undefined)
     edit(which==='Dockerfile'?{...draft,source:content}:{...draft,files:{...draft.files,[which]:content}})
   }
@@ -111,6 +110,7 @@ function BuildPanel({id,complete}:Exercise){
     save(next);remember(last);toggle(false);setFailure(undefined)
     const pivot=next.steps.findIndex(s=>!s.hit)
     seek(pivot===-1?next.steps.length-1:pivot)
+    revealPanel(review.current)
     if(passed(id,next,last))complete()
     else toast.success('第 '+next.number+' 次构建完成，复用 '+next.steps.filter(s=>s.hit).length+' 步')
   }
@@ -147,7 +147,7 @@ function BuildPanel({id,complete}:Exercise){
         <button className="dk-btn dk-build" onClick={rebuild}><Layers3 size={15}/>重新构建</button>
       </div>
     </section>
-    <section className="dk-card dk-review">
+    <section className="dk-card dk-review" ref={review} tabIndex={-1} aria-label="构建历史">
       <h2><Layers3 size={18}/> 构建历史 <span>复用 {hits} / {build.steps.length} 步</span></h2>
       <div className="dk-history">
         <div className="dk-pick">{prev&&<button aria-pressed={old} onClick={()=>{toggle(true);seek(prev.steps.length-1)}}>第 {prev.number} 次</button>}
@@ -155,8 +155,9 @@ function BuildPanel({id,complete}:Exercise){
         </div>
         <div className="dk-transport">
           <button title="上一步" aria-label="上一步" disabled={cursor===0} onClick={()=>seek(cursor-1)}><SkipBack size={15}/></button>
-          <button title={running?'暂停':'回放构建'} aria-label={running?'暂停':'回放构建'} onClick={()=>{if(cursor===tip)move(0);play(v=>!v);open('')}}>
+          <button className="step-clock" title={running?'暂停':'回放构建'} aria-label={running?'暂停':'回放构建'} disabled={tip===0} onClick={()=>{if(cursor===tip)move(0);play(v=>!v);open('')}}>
             {running?<Pause size={15} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}
+            <span className="step-time" aria-hidden ref={line}/>
           </button>
           <button title="下一步" aria-label="下一步" disabled={cursor===tip} onClick={()=>seek(cursor+1)}><SkipForward size={15}/></button>
         </div>
@@ -164,7 +165,7 @@ function BuildPanel({id,complete}:Exercise){
       <Tower build={build} cursor={cursor} seek={seek}/>
       <div className="dk-inspect" aria-live="polite">
         <h3>阶段 {current.name} <span>·</span> 第 {current.row} 行</h3>
-        <code>{current.op} {current.args}</code>
+        <code key={cursor}>{current.op} {current.args}</code>
         <p><strong>{current.reason}</strong>{current.description}</p>
       </div>
     </section>
@@ -200,9 +201,9 @@ function Storage({id,complete}:Exercise){
     <div className="dk-instances">
       {(['A','B'] as const).map(slot=><article key={slot} data-active={event.slot===slot&&event.times>0}>
         <header><PackageOpen size={19}/>容器 {slot}<span>实例 {slot}-{state.cycles[slot]}</span></header>
-        <div className="dk-meter" key={event.slot===slot?event.times:0}>
-          <span>/data/visits <small>{state.mounted?'具名卷':state.local[slot]===null?'只读镜像':'写层'}</small><b>{valueAt(state,slot)}</b></span>
-          <span>/tmp/writes <small>写层</small><b>{state.temp[slot]}</b></span>
+        <div className="dk-meter">
+          <span>/data/visits <small>{state.mounted?'具名卷':state.local[slot]===null?'只读镜像':'写层'}</small><b key={valueAt(state,slot)}>{valueAt(state,slot)}</b></span>
+          <span>/tmp/writes <small>写层</small><b key={state.temp[slot]}>{state.temp[slot]}</b></span>
         </div>
         <div className="dk-actions">
           <button onClick={()=>act(slot,'write')}>写入 {slot}</button>

@@ -122,11 +122,10 @@
 .ss-task > svg { margin-top:2px; color:var(--blue) }
 .ss-diagram { width:100%; position:relative; height:160px; margin:0 auto }
 .ss-wires { width:100%; height:100%; position:absolute; inset:0; overflow:visible }
-.ss-wire,.ss-flow { fill:none; stroke:var(--ss-tone); stroke-linecap:round }
+.ss-wire { fill:none; stroke:var(--ss-tone); stroke-linecap:round }
 .ss-wire { stroke-width:2; opacity:.34 }
 [data-ss-tone=muted] > .ss-wire { stroke-dasharray:3 5 }
 [data-ss-tone=red] > .ss-wire { stroke-dasharray:5 4; opacity:.6 }
-.ss-flow { stroke-width:4; stroke-dasharray:4 96; animation:ss-packet 1.5s linear 3 forwards }
 .ss-station {
   width:29%;
   position:absolute;
@@ -174,7 +173,6 @@
 .ss-legend i { background:var(--ss-tone); width:7px; height:7px; border-radius:2px }
 @keyframes ss-arrive { from {opacity:.5;transform:translateY(2px)} to {opacity:1;transform:none} }
 @keyframes ss-pop { from {transform:scale(.84)} to {transform:scale(1)} }
-@keyframes ss-packet { from {stroke-dashoffset:0} to {stroke-dashoffset:-100} }
 @container ss-system (width < 646px) {
   .ss-controls:has(> :nth-child(3)) {grid-template-columns:repeat(2,minmax(0,1fr))}
   .ss-controls:has(> :nth-child(3)) > :first-child {grid-column:1/-1}
@@ -206,10 +204,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ss-root *,.ss-root *::before,.ss-root *::after { animation:none!important; transition:none!important }
-  .ss-root .ss-flow { stroke-dashoffset:-48 }
 }
 html.reduce .ss-root *,html.reduce .ss-root *::before,html.reduce .ss-root *::after { animation:none!important; transition:none!important }
-html.reduce .ss-root .ss-flow { stroke-dashoffset:-48 }
 
 .ss-disks {display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,7cqi,52px); margin:0 2%}
 .ss-drive-head,.ss-drive > div:last-child {display:flex; align-items:center; gap:5px; color:var(--ss-tone)}
@@ -252,13 +248,13 @@ html.reduce .ss-root .ss-flow { stroke-dashoffset:-48 }
 .ss-capacity .ss-meter {height:34px; overflow:hidden; border-radius:4px}
 
 .ss-plot {height:106px; position:relative; margin:9px 17px 24px}
-.ss-data-line {stroke-dasharray:100 100; animation:ss-draw .45s var(--ss-ease)}
+.ss-data-line {animation:ss-draw .45s var(--ss-ease)}
 .ss-sample {position:absolute; height:100%; top:0}
 .ss-sample > span {width:8px; height:8px; position:absolute; transform:translate(-50%,-50%); border-radius:100%; background:var(--ss-tone); box-shadow:0 0 0 2px var(--soft); transition:top .28s var(--ss-ease)}
 .ss-sample b,.ss-sample small {position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:11px}
 .ss-sample b {bottom:12px; left:50%; font:600 11.5px var(--mono); color:var(--ss-tone); text-shadow:0 0 3px var(--soft),0 0 3px var(--soft)}
 .ss-sample small {top:calc(100% + 8px); color:var(--muted)}
-@keyframes ss-draw {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes ss-draw {from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px)}}
 .ss-buffer {display:flex; justify-content:center; align-items:center; gap:clamp(15px,9cqi,80px)}
 .ss-ring {width:clamp(100px,30cqi,124px); position:relative; flex:none}
 .ss-ring svg {display:block; width:100%; height:auto}

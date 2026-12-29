@@ -47,7 +47,7 @@ export function ServiceMembers() {
       <Flip label="blue 就绪状态" options={['未就绪','就绪']} value={ready} change={setReady}/>
       <Act disabled={!count} onClick={()=>setConnection(n=>n+1)}>新建连接 <ArrowRight size={14}/></Act>
     </>}>
-    <Branch origin={{icon:Globe,title:'DNS',detail:'web.lab'}} middle={{icon:Network,title:'Service',detail:'10.96.0.8'}}
+    <Branch key={connection} origin={{icon:Globe,title:'DNS',detail:'web.lab'}} middle={{icon:Network,title:'Service',detail:'10.96.0.8'}}
       a={member(0)} b={member(1)} paths={['blue',line(0),line(1)]}/>
   </Bench>
 }

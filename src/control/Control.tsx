@@ -1,5 +1,6 @@
 import { Choice } from '@/components/Choice'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {revealPanel,usePlayback} from '../lib/playback'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight, BookOpen, CheckCircle2, ChevronLeft, CircleHelp, ExternalLink, History,
   Monitor, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
@@ -8,7 +9,7 @@ import Editor from './Editor'
 import Topology from './Topology'
 import { advance, requiresRebuild } from './engine'
 import { editDraft, parseManifest, type DraftEdit } from './manifest'
-import { createSession, current, examples, rolloutImage, transition, type Action, type Session } from './workbench'
+import { createSession, current, exampleFor, examples, rolloutImage, transition, type Action, type Session } from './workbench'
 import './control.css'
 import './editor.css'
 import './topology.css'
@@ -97,10 +98,11 @@ type Saved = { session: Session; draft: string | null }
 type View = 'editor' | 'scene'
 type Props = { preset?: string; onComplete?: (preset: string) => void }
 
-function Workbench({ preset, onComplete }: Props) {
+export default function Control({ preset, onComplete }: Props = {}) {
   const [session, setSession] = useState(() => createSession(preset))
   const [draft, setDraft] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
+  const scene=useRef<HTMLElement>(null)
   const [view, setView] = useState<View>('scene')
   const [selected, setSelected] = useState<number | null>(null)
   const [focusLine, setFocusLine] = useState<{ line: number }>()
@@ -126,24 +128,23 @@ function Workbench({ preset, onComplete }: Props) {
     }
   }, [complete, example.id, onComplete])
 
-  useEffect(() => {
-    if (!playing) return
-    const id = window.setTimeout(() => setSession(prev => transition(prev, { type: 'step' })), 900)
-    return () => window.clearTimeout(id)
-  }, [playing, session])
+  const line=usePlayback({frame:session,playing:running,atEnd:!movable,duration:1350,
+    advance:()=>setSession(prev=>transition(prev,{type:'step'})),pause:()=>setRunning(false)})
 
   function perform(action: Action) {
     setRunning(false)
     if (action.type === 'apply') {
       setDraft(null)
       setView('scene')
+      revealPanel(scene.current)
     }
     if (action.type !== 'step' && action.type !== 'readiness') setSelected(null)
     setSession(prev => transition(prev, action))
   }
 
   function loadExample(id: string, reset = false) {
-    if (!reset) saved.current.set(session.example.id, { session, draft })
+    if (reset) saved.current.delete(id)
+    else saved.current.set(session.example.id, { session, draft })
     const data = reset ? undefined : saved.current.get(id)
     setSession(data?.session ?? createSession(id))
     setDraft(data?.draft ?? null)
@@ -151,6 +152,18 @@ function Workbench({ preset, onComplete }: Props) {
     setFocusLine(undefined)
     setSelected(null)
     setRunning(false)
+  }
+
+  // Route both the picker and the browser's Back/Forward through the same
+  // session cache. Draft YAML stays local and never enters a shareable link.
+  useLayoutEffect(() => {
+    const id = exampleFor(preset).id
+    if (id !== example.id) loadExample(id)
+  }, [preset, example.id])
+
+  function chooseExample(id: string) {
+    setRunning(false)
+    location.hash = '#/workbench/kube/' + id
   }
 
   function edit(change: DraftEdit) {
@@ -178,7 +191,7 @@ function Workbench({ preset, onComplete }: Props) {
               value: item.id,
               label: '示例 '+(index+1)+' · '+item.name,
             }))}
-            onChange={loadExample}/>
+            onChange={chooseExample}/>
         </span>
         <button className="ctrl-btn ctrl-icon" aria-label="重置示例" title="恢复示例初始清单和进度"
           onClick={() => loadExample(example.id, true)}><RotateCcw size={15} /></button>
@@ -187,7 +200,7 @@ function Workbench({ preset, onComplete }: Props) {
         {complete && <span><CheckCircle2 size={16} />已完成</span>}
         <p>{example.task}</p>
       </div>
-      {complete && !finalExample && <button className="ctrl-btn ctrl-link" onClick={() => loadExample(examples[index + 1].id)}>
+      {complete && !finalExample && <button className="ctrl-btn ctrl-link" onClick={() => chooseExample(examples[index + 1].id)}>
         下一题<ArrowRight size={15} />
       </button>}
       {!complete && example.id === 'rollout' && parsed.ok && parsed.value.template.image !== rolloutImage &&
@@ -195,7 +208,7 @@ function Workbench({ preset, onComplete }: Props) {
     </div>
     <div className="ctrl-switch" role="group" aria-label="工作区">
       <button aria-pressed={view === 'scene'} onClick={() => setView('scene')}>集群视图</button>
-      <button aria-pressed={view === 'editor'} onClick={() => setView('editor')}>YAML 清单{dirty && ' · 待应用'}</button>
+      <button aria-pressed={view === 'editor'} onClick={() => {setRunning(false);setView('editor')}}>YAML 清单{dirty && ' · 待应用'}</button>
     </div>
     <div className="ctrl-shell" data-view={view}>
       <Editor key={example.id} source={source} result={parsed} dirty={dirty} rebuild={rebuild} focusLine={focusLine}
@@ -206,7 +219,7 @@ function Workbench({ preset, onComplete }: Props) {
         onEdit={edit}
         onApply={() => { if (parsed.ok) perform({ type: 'apply', parsed }) }}
         onRestore={() => setDraft(null)} />
-      <section className="ctrl-playground" aria-label="模拟集群">
+      <section className="ctrl-playground" aria-label="模拟集群" ref={scene} tabIndex={-1}>
         <div className="ctrl-toolbar">
           <h2>集群视图 <small>第 {state.step} 步</small></h2>
           <div className="ctrl-buttons">
@@ -216,9 +229,10 @@ function Workbench({ preset, onComplete }: Props) {
             <button className="ctrl-btn ctrl-outline" onClick={() => perform({ type: 'step' })} disabled={!movable}>
               <SkipForward size={14} />单步
             </button>
-            <button className="ctrl-btn ctrl-run" onClick={() => setRunning(!playing)} disabled={!movable}
+            <button className="ctrl-btn ctrl-run step-clock" onClick={() => setRunning(!playing)} disabled={!movable}
               title={movable ? '自动运行，直到稳定或受阻' : '没有可继续的操作。可修改清单、模拟故障或重启。'}>
               {playing ? <Pause size={14} /> : <Play size={14} />}{playing ? '暂停' : '自动运行'}
+              <span className="step-time" aria-hidden ref={line}/>
             </button>
             <button className="ctrl-btn" title="从空集群重放已应用的清单" onClick={() => perform({ type: 'restart' })}>
               <RotateCcw size={14} />重启
@@ -234,8 +248,4 @@ function Workbench({ preset, onComplete }: Props) {
       </section>
     </div>
   </main>
-}
-
-export default function Control({ preset, onComplete }: Props = {}) {
-  return <Workbench key={preset} preset={preset} onComplete={onComplete} />
 }

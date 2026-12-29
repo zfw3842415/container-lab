@@ -10,7 +10,7 @@ export function Bridge() {
   return <Bench label="第一跳" value={local?'回环 lo':gateway?'默认网关':'同网段的 B'}
     note={local ? '回环请求留在 A 的网络空间，不经过 veth，也不查询邻居表。'
       : `IP 目的地是 ${ip}。发送前${arp?'用 ARP 查询':'从邻居记录读取'} ${neighbor} 的 MAC。${gateway?'后续由网关转发。':''}`}
-    task="把目标从 B 换成远端，比较第一帧的 MAC 与最终 IP。"
+    task="把目标从 B 换成远端 C，观察下一跳和最终目的 IP 有何不同。"
     controls={<>
       <Choice label="目标地址" value={dest} change={setDest} options={['本机','同网段 B','远端 C']}/>
       <Flip label="下一跳邻居表" value={warm} change={setWarm} options={['无记录','已缓存']}/>

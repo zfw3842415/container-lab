@@ -68,6 +68,9 @@ html.dark .sd-actions>button[data-primary="true"]{color:#091c2e}
 .sd-part{display:grid;place-items:center;white-space:nowrap;overflow:hidden;flex:none;font:600 11px/1 var(--mono);color:var(--ink);background:color-mix(in srgb,var(--sd-t) 34%,transparent);border-bottom:2px solid var(--sd-t);transition:width .23s cubic-bezier(.25,.75,.3,1),background-color .2s}
 .sd-part[data-tone="muted"]{background:repeating-linear-gradient(-50deg,transparent 0 4px,var(--sd-hair) 4px 6px);border-bottom-color:var(--sd-hair)}
 .sd-mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:6px;transform:translateX(-1px);transition:left .23s}
+/* Keep the observation position visible above and below timeline labels. */
+.sd-track:has(.sd-part:not(:empty)) + .sd-mark{background:transparent;border-block:6px solid var(--ink);border-radius:1px}
+.sd-track[data-ticks="true"]:has(.sd-part:not(:empty)):after{bottom:auto;height:4px}
 .sd-legend{justify-content:center;gap:5px 14px;flex-wrap:wrap}
 .sd-legend>span{gap:5px}.sd-legend i{width:7px;height:7px;background:var(--sd-t);border-radius:50%}
 .sd-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:8px;line-height:1.35;font-size:13px;padding:9px 2px}

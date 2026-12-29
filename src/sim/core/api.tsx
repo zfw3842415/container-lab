@@ -47,13 +47,16 @@ export function Registration() {
 
 export function Queue() {
   const [s,dispatch] = useReducer(processQueue,seedQueue)
-  return <Lab task="连续改三次目标，再让工作线程处理一次" outcome={'排队键 '+Number(s.queued)+' · 失败 '+s.failures} tone={s.failures?'amber':s.queued?'blue':'green'}
+  const idle = s.notifications === 0
+  const outcome = idle ? '尚无通知' : s.failures ? '排队键 1 · 失败 '+s.failures
+    : s.queued ? '通知 '+s.notifications+' 次 · 排队键 1' : '已同步 · 队列为空'
+  return <Lab task="连续改三次目标，再让工作线程处理一次" outcome={outcome} tone={s.failures?'amber':idle||s.queued?'blue':'green'}
     controls={<Actions label="每次更新同一份 daily 报表，目标在 1 到 6 之间循环">
       <Act onClick={()=>dispatch('update')} primary>修改目标</Act>
       <Act onClick={()=>dispatch('fail')} disabled={!s.queued}>模拟失败</Act>
       <Act onClick={()=>dispatch('process')} disabled={!s.queued}>协调一次</Act>
     </Actions>}
-    why={s.failures?'失败后保留待重试的键。这里省略退避等待，手动重试将重新读取缓存。':s.queued?'流式同步的初始事件和后续通知都可以入队。相同的待处理键会合并，工作线程按键读取最新目标。':'缓存目标和下级任务数一致。工作队列已清空，成功后清除该键的失败历史。'}>
+    why={idle?'连续点三次「修改目标」，比较通知次数和队列里的键数。':s.failures?'失败后保留待重试的键。这里省略退避等待，手动重试将重新读取缓存。':s.queued?'相同的待处理键会合并。点「协调一次」，工作线程会按键读取缓存中的最新目标。':'缓存目标和实际任务数一致。工作线程已清空队列并清除该键的失败记录。'}>
     <Chain title="default/daily" stops={[
       [Pencil,'通知',s.notifications+' 次'],[HardDrive,'缓存','目标 '+s.desired],
       [KeyRound,'工作队列',s.queued?'daily':'空',s.failures?'amber':s.queued?'blue':'muted'],
@@ -68,13 +71,13 @@ export function Permission() {
   const [verb,setVerb] = useState(0)
   const a = authorize(!!cluster,!!other,verb)
   const ns = other?'west':'east'
-  return <Lab task="只允许 east 中按名称读取 theme" outcome={a.allowed?'允许请求':'未获授权'} tone={a.allowed?'green':'amber'}
+  return <Lab task="比较同一账户在 east 和 west 读取 theme 的权限" outcome={ns+(a.allowed?' · 允许请求':' · 未获授权')} tone={a.allowed?'green':'amber'}
     controls={<>
       <Pick label="绑定同一个 ClusterRole" list={['仅 east','全局']} value={cluster} set={setCluster}/>
       <Pick label="目标命名空间" list={['east','west']} value={other} set={setOther}/>
       <Pick label="操作 ConfigMap" list={['读指定','列举','修改','读别项']} value={verb} set={setVerb}/>
     </>}
-    why={!a.scope?'RoleBinding 只在 east 生效。程序可以从其他地方发起请求，目标资源所在的命名空间才决定此绑定是否适用。':verb===3?'请求的动作是 get，但 other 不在 resourceNames 列表内。切换为“读指定”再比较。':!a.resource?'角色只允许 get configmaps/theme。扩大授权范围也不会增加 list 或 update 动作。':cluster?'ClusterRoleBinding 把这条权限授予全部命名空间。若只需 east，请切换为局部绑定再验证 west。':'east 中的 RoleBinding 引用可复用角色。没有其他授权时，只能按名读取 theme。'}>
+    why={!a.scope?'RoleBinding 只在 east 生效。把目标命名空间切到 east，观察同一请求的结果。绑定范围取决于目标资源所在的命名空间。':verb===3?'请求的动作是 get，但 other 不在 resourceNames 列表内。切换为“读指定”再比较。':!a.resource?'角色只允许 get configmaps/theme。扩大授权范围也不会增加 list 或 update 动作。':cluster?'ClusterRoleBinding 把这条权限授予全部命名空间。若只需 east，请切换为局部绑定再验证 west。':'east 中的 RoleBinding 引用可复用角色。没有其他授权时，只能按名读取 theme。'}>
     <Chain title={'规则 get configmaps/theme　·　请求目标 '+ns} stops={[
       [UserRound,'服务账户','palette'],[ShieldCheck,'绑定范围',a.scope?'命中':'未命中',a.scope?'green':'red'],
       [ListChecks,'动作',['get','list','update','get'][verb],!a.scope?'muted':(a.resource||verb===3)?'green':'red'],
@@ -85,7 +88,7 @@ export function Permission() {
 
 export function Majority() {
   const [voters,setVoters] = useState(3)
-  const [down,setDown] = useState(1)
+  const [down,setDown] = useState(2)
   const [learner,setLearner] = useState(1)
   const q = consensus(voters,down)
   const n = voters + learner
@@ -101,10 +104,18 @@ export function Majority() {
     </>}
     why={'严格多数为 ⌊'+voters+' ÷ 2⌋ + 1。学习者只同步数据。假设在线者互相连通，'+(q.majority?'还能再失去 '+q.spare+' 票。':'还差 '+(-q.spare)+' 票才能形成多数派。')}>
     <div className="sc-vote">
-      <svg viewBox="0 0 276 156" aria-label={'投票者在线 '+q.online+' 名，学习者 '+learner+' 名'} role="img">
-        {positions.map(({x,y,tone},i)=><g key={i} className="sc-peer" style={{transform:'translate('+x+'px,'+y+'px)'}}><circle r={15} fill={ink(tone)} opacity=".14"/><circle r={14.5} stroke={ink(tone)} fill="none" strokeWidth="1.4" strokeDasharray={tone==='blue'?'3 3':undefined}/><text textAnchor="middle" y="4" fill="var(--ink)" fontSize="12" fontWeight="550">{i===voters?'L':String.fromCharCode(65+i)}</text></g>)}
+      <svg viewBox="0 0 276 156" aria-label={'投票者在线 '+q.online+' 名，离线 '+down+' 名，学习者 '+learner+' 名'} role="img">
+        {positions.map(({x,y,tone},i)=><g key={i===voters?'learner':i} className="sc-peer" style={{transform:'translate('+x+'px,'+y+'px)'}}>
+          <circle r={15} fill={ink(tone)} opacity=".14"/>
+          <circle r={14.5} stroke={ink(tone)} fill="none" strokeWidth="1.4" strokeDasharray={tone==='blue'?'3 3':undefined}/>
+          <text textAnchor="middle" y="5" fill="var(--ink)" fontSize="14" fontWeight="600">{i===voters?'L':String.fromCharCode(65+i)}</text>
+          {tone==='red'&&<g transform="translate(12,-10)">
+            <circle r="7" fill={ink(tone)}/>
+            <path d="M-2.6 -2.6L2.6 2.6M2.6 -2.6L-2.6 2.6" stroke="var(--panel)" strokeWidth="1.8" strokeLinecap="round"/>
+          </g>}
+        </g>)}
         <text x="138" y="75" fill="var(--ink)" textAnchor="middle" fontSize="16" fontWeight="600">{q.majority?'达到多数':'票数不足'}</text>
-        <text x="138" y="94" fill="var(--muted)" textAnchor="middle" fontSize="12">{q.online} / {voters} 在线</text>
+        <text x="138" y="96" fill="var(--muted)" textAnchor="middle" fontSize="14">{q.online} / {voters} 在线</text>
       </svg>
       <Key entries={[['green','在线投票者'],['red','离线投票者'],['blue','L 学习者']]}/>
     </div>

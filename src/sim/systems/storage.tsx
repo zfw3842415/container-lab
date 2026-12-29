@@ -95,12 +95,12 @@ export function CsiRetry() {
   const {compatible,reused,errors} = repeatCreate(min,count)
   return <Bench label="同名创建请求" value={compatible ? '返回 vol-8' : 'ALREADY_EXISTS'} tone={signal(compatible)}
     note={`第一次已创建 8Gi 卷但响应丢失。之后 ${count} 次请求中，复用 ${reused} 次，冲突 ${errors} 次。后端始终只有 1 个卷。`}
-    task="把下限改为 9Gi 再重试，观察创建与扩容的区别。"
+    task="把下限改为 9Gi，模型会自动重试一次。观察同名创建能否让卷扩容。"
     controls={<>
       <Slider label="重试时的容量下限" value={min} min={4} max={12} unit="Gi" change={n=>{setMin(n);setCount(1)}}/>
       <div className="ss-actions">
         <Act onClick={()=>setCount(n=>n+1)} disabled={count>=9}><RotateCw size={15}/>再试一次</Act>
-        <Act onClick={()=>setCount(1)} disabled={count===1}>清除计数</Act>
+        <Act onClick={()=>setCount(1)} disabled={count===1}>重置为 1 次</Act>
       </div>
     </>}>
     <Row key={count} points={[

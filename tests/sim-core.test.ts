@@ -36,6 +36,22 @@ test('core | 28 lesson ids render 28 deterministic and independently controllabl
   assert.equal(results.size,28)
 })
 
+test('core | opening a lab shows the actual starting state before any interaction', () => {
+  const initial = (id:string) => renderToStaticMarkup(createElement(coreScenes[id]))
+  const transfer = initial('k1.2')
+  assert.match(transfer, /aria-pressed="true">空仓库/)
+  assert.match(transfer, /100 MB · 10 秒/)
+  for (const size of [4,36,60]) assert.ok(transfer.includes('传输 '+size+' MB'))
+  const queue = initial('k5.13')
+  assert.match(queue, /尚无通知/)
+  assert.doesNotMatch(queue, /已同步|已清空/)
+  assert.match(queue, /disabled="">协调一次/)
+  assert.match(initial('k5.14'), /west · 未获授权/)
+  const quorum = initial('k5.15')
+  assert.match(quorum, /投票者在线 1 名，离线 2 名/)
+  assert.match(quorum, /票数不足/)
+})
+
 test('core | placement cannot combine two hosts, CPU consumption is bounded within one period', () => {
   assert.deepEqual(pack(4,1), { free:[3,2], placed:0, missing:1 })
   assert.deepEqual(pack(2,2), { free:[1,0], placed:2, missing:0 })

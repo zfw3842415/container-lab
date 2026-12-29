@@ -8,7 +8,7 @@ import {releases} from '../releases'
 import {useStudy} from '../store'
 import {Carousel,CarouselContent,CarouselItem,CarouselNext,CarouselPrevious,type CarouselApi} from './ui/carousel'
 import {Blueprint,Diagram} from './Blueprint'
-import {PageTitle,Row,TrackIcon,TrackName,StudyProgress} from './Shared'
+import {Inline,PageTitle,Row,TrackIcon,TrackName,StudyProgress} from './Shared'
 
 function RouteTile({track}:{track:Course}){
   const b=books[track],study=useStudy(),list=lessons.filter(l=>trackOf(l.id)===track)
@@ -143,7 +143,7 @@ export function Review({id}:{id:string}){
     <div className="inline-ctas"><a className="pill" href={'#/practice/'+id}><ClipboardList size={17}/>本章自测 · {list.reduce((s,l)=>s+l.quizzes.length,0)} 题</a>
       {ch.track==='compose'?<a className="link" href="#/workbench/compose">进入 Compose 工作台</a>:<a className="link" href={readingLink(ch.track,ch.reviewPage||ch.page)+'/'+ch.items.at(-1)!.id}><BookOpen size={17}/>{ch.reviewPage?'原书小结':'原书本章'}</a>}</div>
     <h2>逐节复盘</h2>
-    {list.map(l=><article className="review-q" key={l.id}><a href={lessonLink(l.id)}>{sectionCode(l.id)}　{l.title} <ArrowUpRight size={16}/></a><p>{l.pitfall}</p></article>)}
+    {list.map(l=><article className="review-q" key={l.id}><a href={lessonLink(l.id)}>{sectionCode(l.id)}　{l.title} <ArrowUpRight size={16}/></a><p><Inline s={l.pitfall}/></p></article>)}
     <div className="end-links"><a href={lessonLink(ch.items.at(-1)!.id)}><ChevronLeft size={16}/>回到最后一节</a>{next&&<a className="link" href={lessonLink(next.items[0].id)}>{next.title}<ChevronRight size={16}/></a>}</div>
   </main>
 }

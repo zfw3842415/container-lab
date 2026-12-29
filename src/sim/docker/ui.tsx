@@ -23,7 +23,7 @@ export function Lab({goal, result, done, warn, children, controls, note}: {
         <span>{goal}</span>
       </div>
       <output className="sd-result" style={tone(done ? 'green' : warn ? 'red' : 'blue')} aria-live="polite" aria-atomic="true">
-        <span className="sd-sr">{done ? '已达成。' : '当前结果。'}</span>{result}
+        <span className="sd-sr">{done ? '已达成。' : '当前结果。'}</span><span key={result}>{result}</span>
       </output>
     </div>
     <div className="sd-stage">{children}</div>
@@ -101,7 +101,7 @@ export function Path({stops, revision, blockedAt = Infinity}: {stops: Stop[]; re
   return <div className="sd-route" style={{gridTemplateColumns: 'repeat(' + stops.length + ',minmax(0,1fr))'}}>
     {stops.map((stop, index) => <div className="sd-station" key={index}>
       {index > 0 && <span className="sd-wire" aria-hidden data-off={index >= blockedAt}>
-        {index < blockedAt && <i key={key} style={{animationDelay: (index-1)*245+'ms'}} />}
+        {index < blockedAt && <i key={key} style={{animationDelay: (index-1)*360+'ms'}} />}
         <ArrowRight strokeWidth={2} size={14} />
       </span>}
       <Device data={stop}/>

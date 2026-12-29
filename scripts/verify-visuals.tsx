@@ -27,8 +27,12 @@ try{
     assert.doesNotMatch(view,/NaN|Infinity|undefinedpx|="undefined"/,lesson.id)
     const trace=render(<Trace lesson={lesson}/>)
     assert.equal((trace.match(/class="trace-stop/g)??[]).length,lesson.trace.length)
+    assert.ok(trace.includes('aria-valuetext="第 1 步，'),lesson.id+' missing trace description')
+    assert.equal((trace.match(/class="step-time"/g)??[]).length,1,lesson.id+' missing active step clock')
     frames+=lesson.trace.length
     const html=render(<LessonPage lesson={lesson}/>)
+    for(const label of ['重置实验','全屏实验'])assert.equal(html.split('aria-label="'+label+'"').length,2,lesson.id+' duplicate/unavailable '+label)
+    assert.match(html,/aria-current="location">实验<\/a>/)
     for(const part of ['sim','read','case','trace','quiz'])assert.ok(html.includes('id="unit-'+part+'"'),lesson.id+' missing '+part)
     assert.equal((html.match(/class="question"/g)??[]).length,lesson.quizzes.length)
     if(lesson.id.startsWith('c'))assert.ok(!html.includes('#/book/compose'))

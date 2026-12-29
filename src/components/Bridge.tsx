@@ -14,9 +14,10 @@ const stops=[
   {title:'把镜像交到节点上',file:'k8s.yaml',lang:'YAML',blurb:'让练习集群能够取得 counter-lab:1.0，再提交清单。控制器创建 Pod，调度器选择节点。节点上的 kubelet 通过 CRI 请求运行时拉取镜像、准备 Pod 沙箱并启动应用。',test:'搜索 replicas 和 imagePullPolicy。对照项目说明，确认每个可能运行副本的节点都能取得镜像。',link:'d7.6',work:'kube/deploy',cta:'部署一个应用'},
   {title:'让流量找到健康的副本',file:'k8s.yaml',lang:'YAML',blurb:'counter 的 Service 通过标签关联后端。就绪探针检查 /readyz，存活探针访问 /healthz。Redis 暂时无法访问时，把实例移出可用端点就够了，反复重启应用无助于修复 Redis。',test:'切到共享模式并模拟 Redis 断连。对比第一次 503 与随后没有可用端点的现象。',link:'k7.6',work:'kube/selector',cta:'排查服务断流'},
 ]
-function LinkLine({d,lit,dim=false,id=0,fail=false}:{d:string;lit:boolean;dim?:boolean;id?:number;fail?:boolean}){
+function LinkLine({d,lit,dim=false,id=0,fail=false,delay=0,duration=380}:{d:string;lit:boolean;dim?:boolean;id?:number;fail?:boolean;delay?:number;duration?:number}){
   return <g className="br-link" data-lit={lit} data-dim={dim} data-fail={fail}>
-    <path d={d}/>{lit&&<path key={id} d={d} pathLength="100" className="br-packet"/>}
+    <path d={d}/>{lit&&<path key={id} d={d} pathLength="100" className="br-packet"
+      style={{animationDelay:delay+'ms',animationDuration:duration+'ms'}}/>}
   </g>
 }
 function Cluster({state,small=false}:{state:Counter;small?:boolean}){
@@ -24,12 +25,12 @@ function Cluster({state,small=false}:{state:Counter;small?:boolean}){
   const shared=state.mode==='redis',f=state.flow,serial=f?.id
   const selected=state.pods.findIndex(p=>p.name===f?.instance)
   return <svg className={'br-network'+(small?' compact':' wide')} viewBox={'0 0 '+width+' 284'} fill="none" aria-hidden="true">
-    <LinkLine d={'M'+(center-20)+' 32H'+(center+21)} lit={!!f} id={serial} fail={f?.status===0}/>
+    <LinkLine d={'M'+(center-20)+' 32H'+(center+21)} lit={!!f} id={serial} fail={f?.status===0} duration={180}/>
     {state.pods.map((p,i)=>{
       const x=(i+.5)*offset,active=i===selected
       return <g key={p.name}>
-        <LinkLine d={'M'+service+' 49V61Q'+service+' 76 '+(service+Math.sign(x-service)*Math.min(15,Math.abs(x-service)))+' 76H'+x+'V113'} dim={!p.ready&&!active} lit={active} id={serial}/>
-        {shared&&<LinkLine d={'M'+x+' 173V201Q'+x+' 213 '+(x+Math.sign(center-x)*Math.min(14,Math.abs(x-center)))+' 213H'+center+'V238'} lit={active} id={serial} fail={active&&!state.connected} dim={!p.ready&&!active}/>}
+        <LinkLine d={'M'+service+' 49V61Q'+service+' 76 '+(service+Math.sign(x-service)*Math.min(15,Math.abs(x-service)))+' 76H'+x+'V113'} dim={!p.ready&&!active} lit={active} id={serial} delay={175}/>
+        {shared&&<LinkLine d={'M'+x+' 173V201Q'+x+' 213 '+(x+Math.sign(center-x)*Math.min(14,Math.abs(x-center)))+' 213H'+center+'V238'} lit={active} id={serial} fail={active&&!state.connected} dim={!p.ready&&!active} delay={545}/>}
       </g>
     })}
     <g transform={'translate('+(center-105)+',14)'}>
@@ -76,6 +77,11 @@ function Walkthrough(){
       <div className="br-screen">
         <header><span>counter <b>/</b> 8080</span><small>{ready} / {n} 就绪</small></header>
         <Cluster state={s}/><Cluster small state={s}/>
+        <div className="br-result" aria-live="polite" aria-atomic="true">
+          {s.flow?<span key={s.flow.id} data-error={s.flow.status!==200}>
+            <b>#{s.flow.id} {s.flow.instance||'Service'}</b>{response(s.flow)}
+          </span>:<small>{!ready?'当前没有可用端点':!s.connected?'Redis 已断连，试着发送一次请求':'等待第 '+((s.history[0]?.id??0)+1)+' 次请求'}</small>}
+        </div>
         <div className="br-send">
           <button onClick={()=>send({kind:'request'})}><Send size={16}/>发送请求</button>
           <div><button aria-label="减少副本" disabled={n<=1||!s.connected} onClick={()=>send({kind:'scale',n:n-1})}><Minus size={16}/></button><span>{n} 个副本</span><button aria-label="增加副本" disabled={n>=4||!s.connected} onClick={()=>send({kind:'scale',n:n+1})}><Plus size={16}/></button></div>

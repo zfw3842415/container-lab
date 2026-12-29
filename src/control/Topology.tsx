@@ -5,6 +5,7 @@ import {
 } from './engine'
 import { formatLabels, type DraftEdit } from './manifest'
 import { diagnose, type Action } from './workbench'
+import { Packet } from '../components/Packet'
 
 type Props = {
   state: Cluster
@@ -60,7 +61,7 @@ function Host({ state, node, selected, onSelect }: Pick<Props, 'state' | 'select
 }
 
 function Wires({ state, endpoints }: { state: Cluster; endpoints: Pod[] }) {
-  return <svg className="ctrl-wires" aria-hidden="true" viewBox="0 0 100 34" preserveAspectRatio="none">
+  return <svg key={state.step} className="ctrl-wires" aria-hidden="true" viewBox="0 0 100 34" preserveAspectRatio="none">
     {nodes.map((node, i) => {
       const active = endpoints.some(p => p.node === node)
       const request = endpoints.some(p => p.id === state.delivery?.pod && p.node === node)
@@ -68,7 +69,7 @@ function Wires({ state, endpoints }: { state: Cluster; endpoints: Pod[] }) {
         : 'M 50 0 V 7 Q 50 16 52 16 H 74 Q 76 16 76 25 V 34'
       return <g key={node} data-connected={active}>
         <path d={d} vectorEffect="non-scaling-stroke" />
-        {request && <path d={d} key={state.step} pathLength={100} className="ctrl-packet" vectorEffect="non-scaling-stroke" data-warn={!state.delivery?.success} />}
+        {request && <Packet path={d} duration={510} color={state.delivery?.success?'var(--blue)':'var(--ctrl-amber)'}/>}
       </g>
     })}
   </svg>

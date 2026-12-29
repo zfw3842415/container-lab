@@ -7,12 +7,12 @@ export function Scheduling() {
   const [image,setImage] = useState(1)
   const host = cpu <= 400 ? 'n1' : cpu <= 700 ? 'n2' : ''
   const good = Boolean(image && host)
-  return <Lab task="找出 Pending 停在哪个组件" outcome={good?'Running':host?'拉取失败':'调度失败'} tone={good?'green':'amber'}
+  return <Lab task="比较调度和镜像拉取引起的两种 Pending" outcome={good?'Running':host?'Pending · 拉取失败':'Pending · 未调度'} tone={good?'green':'amber'}
     controls={<>
       <Slide label="Pod 的 CPU 请求" lo={100} hi={900} step={100} unit="m" value={cpu} set={setCpu}/>
       <Pick label="镜像仓库" list={['不可达','可达']} value={image} set={setImage}/>
     </>}
-    why={!host?'没有单个节点满足请求，nodeName 为空。改动仓库状态对调度无影响。':!image?'已绑定 '+host+'。节点运行时无法获取未缓存的镜像，Pod 仍可处于 Pending。':'按 n1、n2 的顺序选第一个够用的节点，忽略评分和其他约束。把请求调到 800m 再试。'}>
+    why={!host?'没有单个节点满足 CPU 请求，nodeName 为空。将请求降到 600m，试试仓库不可达时会怎样。':!image?'Pod 已绑定到 '+host+'。节点无法拉取本地缺少的镜像，Pod 仍处于 Pending。把请求调到 800m，比较调度结果。':'按 n1、n2 的顺序选第一个够用的节点，忽略评分和其他约束。把请求调到 800m，或让镜像仓库不可达。'}>
     <Chain title="n1 剩余 400m　·　n2 剩余 700m" stops={[
       [Database,'API','已保存','green'],[Route,'调度器',host || '未绑定',host?'green':'amber'],
       [Package,'运行时',host ? image?'拉取完成':'拉取失败':'未请求',!host?'muted':image?'green':'red'],

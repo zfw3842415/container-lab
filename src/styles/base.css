@@ -145,4 +145,11 @@ progress::-moz-progress-bar{background:var(--tone,var(--blue));border-radius:10p
 @keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){html:not(.reduce) .page-surface:not(.page-home){animation:appear .29s var(--ease)}}
 html.reduce *,html.reduce *:before,html.reduce *:after{transition-duration:0s!important;animation:none!important;scroll-behavior:auto!important}
+.step-clock{position:relative;isolation:isolate;overflow:hidden}
+.step-clock .step-time{
+  position:absolute;inset:auto 0 0;display:block;height:3px;
+  background:currentColor;pointer-events:none;transform:scaleX(0);transform-origin:left;
+}
+html.reduce :is(.step-time,.packet-dot){display:none}
+@media(prefers-reduced-motion:reduce){:is(.step-time,.packet-dot){display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:0s!important;animation:none!important;scroll-behavior:auto!important}}

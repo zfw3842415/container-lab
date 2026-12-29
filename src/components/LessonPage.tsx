@@ -53,48 +53,85 @@ function Note({lesson,close}:{lesson:Lesson,close:()=>void}){
     <div className="jot-foot"><span>{draft.length} / 5000</span><button className="link" onClick={close}>取消</button><button className="pill" onClick={save}>保存笔记</button></div>
   </Popup>
 }
-function Experiment({lesson}:{lesson:Lesson}){
+function Experiment({lesson,selected,tab}:{lesson:Lesson;selected:string;tab:string}){
   const [version,reset]=useState(0),[big,resize]=useState(false)
   const box=useRef<HTMLDialogElement>(null)
   const focus=useRef<HTMLButtonElement>(null)
+  const exit=useRef<HTMLButtonElement>(null)
+  const slot=useRef<HTMLDivElement>(null)
   function switchSize(){
     const dialog=box.current
     if(!dialog)return
     if(big){
       dialog.close()
       dialog.show()
+      if(slot.current)slot.current.style.minHeight=''
     }else{
+      // Reserve the exact inline height while the dialog is in the top layer.
+      if(slot.current)slot.current.style.minHeight=dialog.offsetHeight+'px'
       dialog.close()
       dialog.showModal()
     }
     resize(!big)
-    focus.current?.focus({preventScroll:true})
+  }
+  const resized=useRef(false)
+  useLayoutEffect(()=>{
+    if(!resized.current)return
+    ;(big?exit:focus).current?.focus({preventScroll:true})
+  },[big])
+  function expand(){resized.current=true;switchSize()}
+  function resetScene(){
+    reset(v=>v+1)
+    if(big)box.current?.scrollTo({top:0,behavior:'instant'})
+    toast('实验已重置')
   }
   useEffect(()=>{if(!big)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old}},[big])
-  return <div id="unit-sim" className="experiment-slot">
-    <dialog open ref={box} onCancel={e=>{e.preventDefault();if(big)switchSize()}} className={'unit-experiment'+(big?' full':'')} aria-label={'动手实验 · '+lesson.title}>
-      <div className="exp-head">
-        <h2><FlaskConical size={17}/>{big?lesson.title:'动手实验'}</h2>
-        <button className="small-tool" aria-label="重置实验" title="重置实验" onClick={()=>reset(v=>v+1)}><RotateCcw size={16}/></button>
-        <button ref={focus} className="small-tool" aria-label={big?'退出全屏':'全屏实验'} title={big?'退出全屏':'全屏实验'} onClick={switchSize}>{big?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
+  return <>
+    <nav className="article-index" aria-label="本节内容">
+      {sections.map(([key,name])=>
+        <a key={key} href={lessonLink(lesson.id,key)} aria-current={key===selected?'location':undefined} onClick={()=>{if(tab===key)goTo(key)}}>{name}</a>
+      )}
+      <div className="exp-actions" hidden={selected!=='sim'||big}>
+        <button className="small-tool" aria-label="重置实验" title="重置实验" onClick={resetScene}><RotateCcw size={17}/></button>
+        <button ref={focus} className="small-tool" aria-label="全屏实验" title="全屏实验" onClick={expand}><Maximize2 size={17}/></button>
       </div>
+    </nav>
+    <div id="unit-sim" tabIndex={-1} className="experiment-slot" ref={slot}>
+    <dialog open ref={box} onCancel={e=>{e.preventDefault();if(big)switchSize()}} className={'unit-experiment'+(big?' full':'')} aria-label={'动手实验 · '+lesson.title}>
+      {big&&<div className="exp-head">
+        <h2><FlaskConical size={17}/>{lesson.title}</h2>
+        <button className="small-tool" aria-label="重置实验" title="重置实验" onClick={resetScene}><RotateCcw size={17}/></button>
+        <button ref={exit} className="small-tool" aria-label="退出全屏" title="退出全屏" onClick={switchSize}><Minimize2 size={17}/></button>
+      </div>}
       <div className="exp-core"><Scene key={version} lesson={lesson}/></div>
     </dialog>
-  </div>
+    </div>
+  </>
 }
 const sections=[['sim','实验'],['read','原理'],['case','案例'],['trace','推演'],['quiz','自测']]
-function goTo(id:string){document.getElementById('unit-'+id)?.scrollIntoView({block:'start',behavior:'instant'})}
+function goTo(id:string){
+  const target=document.getElementById('unit-'+id)
+  if(!target)return
+  // The app's hash contains a route, not an HTML fragment. Move keyboard
+  // navigation to the destination as a native in-page anchor would.
+  if(document.activeElement?.closest('.article-index'))target.focus({preventScroll:true})
+  target.scrollIntoView({block:'start',behavior:'instant'})
+}
 export function LessonPage({lesson,tab=''}:{lesson:Lesson,tab?:string}){
   const {id}=lesson,track=trackOf(id),book=books[track],chap=chapter(id)
   const study=useStudy(),saved=study.stars.includes(id),done=study.done.includes(id)
   const [popup,show]=useState(tab==='note'?'note':'')
-  const [selected,select]=useState(tab||'sim')
+  const [selected,select]=useState(sections.some(([key])=>key===tab)?tab:'sim')
   const n=lessons.indexOf(lesson),prev=lessons[n-1],next=lessons[n+1]
   const m=nextExercise(id),links=topics(id)
   useEffect(()=>visit(id),[id])
   useEffect(()=>{
     const sub=sections.some(s=>s[0]===tab)
-    if(sub){select(tab);requestAnimationFrame(()=>goTo(tab))}
+    if(sub){
+      select(tab)
+      const frame=requestAnimationFrame(()=>goTo(tab))
+      return ()=>cancelAnimationFrame(frame)
+    }
     if(tab==='note')show('note')
   },[tab])
   useEffect(()=>{
@@ -102,7 +139,8 @@ export function LessonPage({lesson,tab=''}:{lesson:Lesson,tab?:string}){
       let top='sim'
       for(const [name] of sections){
         const y=document.getElementById('unit-'+name)?.getBoundingClientRect().top
-        if(y!==undefined&&y<Math.min(window.innerHeight*.36,235))top=name
+        // Leave room for both sticky headers even on a landscape phone.
+        if(y!==undefined&&y<=Math.max(138,Math.min(window.innerHeight*.36,235)))top=name
       }
       select(top)
     }
@@ -130,11 +168,8 @@ export function LessonPage({lesson,tab=''}:{lesson:Lesson,tab?:string}){
         <a href={'#/versions/'+track} className="release-link">{books[track].name} {releases[track].version}<ChevronRight size={13}/></a>
         {track!=='compose'&&<a href={readingLink(track,lesson.page)+'/'+id}><BookOpen size={15}/>原书 {lesson.page}{lastPage(id)>lesson.page?'–'+lastPage(id):''} 页 <ArrowUpRight size={13}/></a>}
       </div>
-      <nav className="article-index" aria-label="本节内容">{sections.map(([key,name])=>
-        <a key={key} href={lessonLink(id,key)} aria-current={key===selected?'location':undefined} onClick={()=>{if(tab===key)goTo(key)}}>{name}</a>
-      )}</nav>
-      <Experiment lesson={lesson}/>
-      <section id="unit-read" className="prose-block">
+      <Experiment lesson={lesson} selected={selected} tab={tab}/>
+      <section id="unit-read" tabIndex={-1} className="prose-block">
         {lesson.sections.map(([title,body],i)=><div className="point" key={i}>
           <h2><Inline s={title}/></h2>
           {body.split(/\n\n+/).map((p,j)=><p key={j}><Inline s={p}/></p>)}
@@ -144,18 +179,18 @@ export function LessonPage({lesson,tab=''}:{lesson:Lesson,tab?:string}){
           <div>{links.map(t=><a key={t.num} href={readingLink(track,t.page)+'/'+id}><small>{t.num}</small>{t.label}<span>第 {t.page} 页</span></a>)}</div>
         </details>}
       </section>
-      <section className="unit-part" id="unit-case">
+      <section className="unit-part" id="unit-case" tabIndex={-1}>
         <h2>案例与验证</h2>
         <Code {...lesson.example}/>
         <p className="case-result"><Inline s={lesson.example.result}/></p>
         <aside className="pitfall"><h3>容易忽略的细节</h3><p><Inline s={lesson.pitfall}/></p></aside>
       </section>
-      <section className="unit-part" id="unit-trace">
+      <section className="unit-part" id="unit-trace" tabIndex={-1}>
         <h2>逐步推演</h2>
         <Trace lesson={lesson}/>
         <a href={labLink(m)} className="related-lab"><TrackIcon track={m.track} size={28}/><div><small>{books[m.track].name} 工作台</small><strong>{m.label}</strong><p>{m.objective}</p></div><ArrowUpRight size={20}/></a>
       </section>
-      <section className="unit-part" id="unit-quiz">
+      <section className="unit-part" id="unit-quiz" tabIndex={-1}>
         <h2>随堂自测</h2>
         {lesson.quizzes.map((_,i)=><QuizCard item={byQuestion.get(id+'-'+i)!} n={i+1} key={i}/>)}
       </section>

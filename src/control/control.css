@@ -154,7 +154,8 @@ html.dark .ctrl-root {
   .ctrl-switch { display: flex; width: 100%; padding: 3px; margin: 12px 0; background: var(--ctrl-faint); border-radius: 10px; }
   .ctrl-switch button { flex: 1; padding: 7px; font-size: 13px; color: var(--muted); font-weight: 550; border-radius: 8px; }
   .ctrl-switch button[aria-pressed="true"] { color: var(--ink); box-shadow: 0 1px 4px #0001; background: var(--panel); }
-  .ctrl-root .ctrl-btn { min-height: 35px; }
+  .ctrl-root .ctrl-btn,.ctrl-root .ctrl-switch button,.ctrl-task-label .choice { min-height: 40px; }
+  .ctrl-root .ctrl-icon{width:40px}
 }
 @media (max-width: 610px) {
   .ctrl-root { padding-top: 12px; }
@@ -176,7 +177,7 @@ html.dark .ctrl-root {
 @media (max-width: 370px) {
   .ctrl-local svg { display: none; }
   .ctrl-local { padding-left: 7px; margin-left: 0; }
-  .ctrl-root .ctrl-toolbar .ctrl-btn { min-height: 34px; padding-inline: 3px; }
+  .ctrl-root .ctrl-toolbar .ctrl-btn { min-height: 40px; padding-inline: 3px; }
   .ctrl-root .ctrl-toolbar .ctrl-main { padding-inline: 7px; font-size: 12px; }
   .ctrl-task { gap: 6px; }
   .ctrl-task .ctrl-link { font-size: 12px; }
