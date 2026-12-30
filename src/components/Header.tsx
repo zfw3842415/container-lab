@@ -1,5 +1,5 @@
 import {ReadingMusic} from './ReadingMusic'
-import {CourseSwitcher} from './CourseSwitcher'
+import {CourseSwitcher, ShelfLink} from './CourseSwitcher'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,Check,ChevronRight,Menu,Monitor,Moon,Search,SlidersHorizontal,Sun,X} from 'lucide-react'
 import {search} from '../content'
@@ -80,7 +80,7 @@ export function Header({route}:{route:string}){
   return <>
     <header className={'mast'+(home?' mast-home':'')+(mobile?' opened':'')}>
       <div className="header-in">
-        <Logo/>
+        <div className="cs-trail"><ShelfLink/><Logo/></div>
         <nav className="wide-menu" aria-label="主导航">{menu.map(([path,n])=><a key={path} href={'#/'+path} aria-current={path===selected?'page':undefined}>{n}</a>)}</nav>
         <div className="bar-tools">
         <ReadingMusic/>

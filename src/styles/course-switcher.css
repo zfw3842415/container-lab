@@ -1,3 +1,16 @@
+@media(max-width:440px){
+  .mast .cs-trail .yardmark span{display:none}
+  .mast .cs-trail .yardmark{min-width:40px;min-height:44px;justify-content:center}
+}
+@media(max-width:319px){
+  .mast .cs-trail .yardmark{min-width:30px}
+  .mast .bar-tools :is(button,a){width:35px}
+}
+@media(min-width:721px) and (max-width:840px){
+  .mast .wide-menu{gap:14px}
+  .mast .header-in{column-gap:12px}
+}
+
 .bar-tools .cs-switch,.cs-switch, #front #cs-launcher .cs-switch {
   width:42px;height:42px;flex:none;display:inline-grid;place-items:center;
   cursor:pointer;color:inherit;border-radius:12px;padding:0;line-height:1;vertical-align:middle;
@@ -31,7 +44,8 @@ html:has(.mast-home) [data-slot].cs-menu {
 .cs-menu .cs-dest svg:last-child:not(:first-child){width:18px;height:18px;margin-left:auto;color:var(--cs-accent)}
 .cs-menu .cs-dest.cs-portal{background:var(--cs-tone);gap:8px;margin-bottom:4px;padding-inline:12px;color:var(--cs-accent)}
 .cs-menu .cs-dest.cs-portal>svg:first-child{width:24px;height:24px}
-.cs-menu .cs-portal strong{font-size:17px;letter-spacing:-.04em;font-weight:670}
+.cs-menu .cs-portal strong{font-size:15px;letter-spacing:normal;font-weight:620}
+.cs-menu .cs-portal span{font-size:13px}
 .cs-menu .cs-dest[aria-current]{font-weight:620;color:var(--cs-accent)}
 .cs-menu a.cs-dest[data-highlighted]{outline:none;background:var(--cs-hover);color:var(--cs-accent)}
 .cs-menu a.cs-dest.cs-portal[data-highlighted]{background:color-mix(in srgb,var(--cs-accent) 12%,var(--cs-tone))}

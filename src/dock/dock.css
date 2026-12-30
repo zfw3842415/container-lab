@@ -75,6 +75,7 @@ body{margin:0;background:#0d1014}
   #port:before{background:radial-gradient(ellipse 80% 38% at 52% 66%,#212933,#0c0e1100)}
   #launchbar{height:60px}
   #launchbar .yardmark{font-size:20px;gap:7px}
+  #launchbar .cs-trail .yardmark span{display:none}
   #launchbar svg{width:27px}
   #launchbar nav{display:none}
   #launchbar .launch-tools{width:84px}
@@ -108,3 +109,29 @@ body{margin:0;background:#0d1014}
 
 @media(max-width:720px){#port .port-links a{border-radius:12px}}
 @media(max-width:379px){#port #dock-caption{font-size:12px}}
+
+/* Keep a direct route to the library even when the course switcher is closed. */
+.cs-trail{display:flex;align-items:center;gap:24px;flex:none}
+.cs-trail .cs-shelf::after{
+  content:"";width:1px;height:20px;position:absolute;inset-inline-end:-12px;
+  top:50%;transform:translateY(-50%);background:currentColor;opacity:.2;pointer-events:none
+}
+a.cs-shelf{
+  display:inline-flex;position:relative;align-items:center;justify-content:center;
+  flex:none;min-height:44px;min-width:44px;padding-inline:4px;
+  font-size:14px;font-weight:540;line-height:1.4;white-space:nowrap;
+  color:inherit;text-decoration:none;letter-spacing:normal;border-radius:10px
+}
+.cs-shelf>svg,#launchbar .cs-shelf>svg{width:17px;height:17px;margin-inline-end:4px;color:currentColor}
+.cs-shelf:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(hover:hover){.cs-shelf:hover{background:color-mix(in srgb,currentColor 7%,transparent)}}
+@media(max-width:1100px){
+  .cs-shelf .cs-back-word{display:none}
+  .cs-trail{gap:16px}
+  .cs-trail .cs-shelf::after{inset-inline-end:-8px}
+}
+@media(max-width:480px){
+  a.cs-shelf{padding-inline:0}
+  .cs-trail{gap:12px}
+  .cs-trail .cs-shelf::after{inset-inline-end:-6px;height:16px}
+}

@@ -6,7 +6,7 @@ import type {Lesson,Course} from '../model'
 import {copy,useStudy} from '../store'
 import {Dialog,DialogHeader,DialogDescription,DialogContent,DialogTitle} from './ui/dialog'
 export function Logo(){
-  return <a className="yardmark" href="#/" aria-label="Dockyard 首页"><svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true"><path fill="#ff965e" d="M18 2 33 9.8l-15 7.7L3 9.8Z"/><path fill="#ff7430" d="M3 12.3 17 19.5V34L3 26.7Z"/><path fill="#dc5112" d="M19 19.5 33 12.3v14.4L19 34Z"/><path stroke="#441806" strokeWidth="1.6" d="M7 17.1v9m3.1-7.4v9m3.2-7.3v9"/></svg>Dockyard</a>
+  return <a className="yardmark" href="#/" aria-label="Dockyard 首页"><svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true"><path fill="#ff965e" d="M18 2 33 9.8l-15 7.7L3 9.8Z"/><path fill="#ff7430" d="M3 12.3 17 19.5V34L3 26.7Z"/><path fill="#dc5112" d="M19 19.5 33 12.3v14.4L19 34Z"/><path stroke="#441806" strokeWidth="1.6" d="M7 17.1v9m3.1-7.4v9m3.2-7.3v9"/></svg><span>Dockyard</span></a>
 }
 export function Popup({title,description,close,children,cls='',open=true}:{title:string,description:string,close:()=>void,children:ReactNode,cls?:string,open?:boolean}){
   return <Dialog open={open} onOpenChange={on=>{if(!on)close()}}>
